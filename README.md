@@ -10,7 +10,7 @@ The core idea involves minimal modifications to the original SwinIR architecture
 ### Cloning the Repository
 Clone my modified version of the repository:
 ```bash
-git clone https://github.com/yourusername/MaskedDenoising.git
+git clone https://github.com/goel67/MaskedDenoising.git
 ```
 
 ### Installation
