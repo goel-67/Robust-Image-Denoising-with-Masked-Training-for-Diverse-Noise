@@ -1098,39 +1098,56 @@ def add_combined_noise(image, impulse_prob=0.01, quantization_bit_depth=4, therm
     return image'''
 
 # adding distinct new noises
+# Each function takes a uint8 image in [0, 255] or a float image in [0, 1] and
+# returns the noisy image in the same range and dtype.
 import numpy as np
 
+def _to_unit_range(image):
+    """Return a float32 copy of the image in [0, 1] and whether it was uint8."""
+    is_uint8 = image.dtype == np.uint8
+    unit = image.astype(np.float32) / 255. if is_uint8 else image.astype(np.float32)
+    return unit, is_uint8
+
+def _from_unit_range(unit, is_uint8):
+    """Clip to [0, 1] and convert back to the input's range and dtype."""
+    unit = np.clip(unit, 0.0, 1.0)
+    if is_uint8:
+        return np.round(unit * 255.).astype(np.uint8)
+    return unit.astype(np.float32)
+
 def add_impulse_noise(image, prob=0.01):
-    """Add impulse noise to the image."""
-    noisy_image = image.copy()
+    """Add impulse (salt-and-pepper) noise: about prob of the values become black or white."""
+    noisy_image, is_uint8 = _to_unit_range(image)
     num_salt = np.ceil(prob * image.size * 0.5)
     num_pepper = np.ceil(prob * image.size * 0.5)
 
     # Add salt (white pixels)
     coords = [np.random.randint(0, i, int(num_salt)) for i in image.shape]
-    noisy_image[tuple(coords)] = 255
+    noisy_image[tuple(coords)] = 1.0
 
     # Add pepper (black pixels)
     coords = [np.random.randint(0, i, int(num_pepper)) for i in image.shape]
-    noisy_image[tuple(coords)] = 0
+    noisy_image[tuple(coords)] = 0.0
 
-    return noisy_image
+    return _from_unit_range(noisy_image, is_uint8)
 
 def add_quantization_noise(image, levels=16):
-    """Add quantization noise to the image."""
-    quantized_image = np.round(image / (255 / (levels - 1))) * (255 / (levels - 1))
-    return quantized_image
+    """Add quantization noise by rounding every value to one of `levels` evenly spaced levels."""
+    unit, is_uint8 = _to_unit_range(image)
+    quantized_image = np.round(unit * (levels - 1)) / (levels - 1)
+    return _from_unit_range(quantized_image, is_uint8)
 
 def add_thermal_noise(image, mean=0, std=10):
-    """Add thermal noise (Gaussian) to the image."""
-    noise = np.random.normal(mean, std, image.shape)
-    noisy_image = np.clip(image + noise, 0, 255).astype(np.uint8)
-    return noisy_image
+    """Add thermal (Gaussian) noise. mean and std are on the 0-255 scale."""
+    unit, is_uint8 = _to_unit_range(image)
+    noise = np.random.normal(mean / 255., std / 255., unit.shape).astype(np.float32)
+    return _from_unit_range(unit + noise, is_uint8)
 
-def add_poisson_noise(image):
-    """Add Poisson noise to the image."""
-    noisy_image = np.random.poisson(image).astype(np.uint8)
-    return noisy_image
+def add_poisson_noise(image, peak=255.):
+    """Add Poisson (shot) noise, treating each value as a photon count with `peak` counts at white."""
+    unit, is_uint8 = _to_unit_range(image)
+    noisy_image = np.random.poisson(unit * peak).astype(np.float32) / peak
+    return _from_unit_range(noisy_image, is_uint8)
 
 if __name__ == '__main__':
     img = imread_uint('test.bmp', 3)
