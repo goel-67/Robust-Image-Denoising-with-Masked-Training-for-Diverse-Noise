@@ -53,6 +53,12 @@ def im2tensor(image, imtype=np.uint8, cent=1., factor=255./2.):
     return torch.Tensor((image / factor - cent)
                         [:, :, :, np.newaxis].transpose((3, 2, 0, 1)))
 
+def seed_worker(worker_id):
+    """Seed numpy and random in each DataLoader worker from the seed torch gave that worker."""
+    worker_seed = torch.initial_seed() % 2**32
+    np.random.seed(worker_seed)
+    random.seed(worker_seed)
+
 # Added function `compute_current_ratio` to calculate the current mask ratio
 def compute_current_ratio(current_step, total_steps, initial_ratio, final_ratio):
     """
@@ -163,6 +169,9 @@ def main(json_path='options/train_msrresnet_psnr.json'):
     # 1) Create dataset
     # 2) Create dataloader for train and test
     # ----------------------------------------
+    # The shuffle order and each worker's numpy/random state follow from the seed
+    loader_generator = torch.Generator()
+    loader_generator.manual_seed(seed)
     for phase, dataset_opt in opt['datasets'].items():
         if phase == 'train':
             train_set = define_Dataset(dataset_opt)
@@ -178,14 +187,19 @@ def main(json_path='options/train_msrresnet_psnr.json'):
                                           num_workers=dataset_opt['dataloader_num_workers']//opt['num_gpu'],
                                           drop_last=True,
                                           pin_memory=True,
-                                          sampler=train_sampler)
+                                          sampler=train_sampler,
+                                          worker_init_fn=seed_worker,
+                                          persistent_workers=dataset_opt['dataloader_num_workers']//opt['num_gpu'] > 0)
             else:
                 train_loader = DataLoader(train_set,
                                           batch_size=dataset_opt['dataloader_batch_size'],
                                           shuffle=dataset_opt['dataloader_shuffle'],
                                           num_workers=dataset_opt['dataloader_num_workers'],
                                           drop_last=True,
-                                          pin_memory=True)
+                                          pin_memory=True,
+                                          worker_init_fn=seed_worker,
+                                          generator=loader_generator,
+                                          persistent_workers=dataset_opt['dataloader_num_workers'] > 0)
 
         elif phase == 'test':
             test_set = define_Dataset(dataset_opt)
