@@ -4,6 +4,10 @@ import numpy as np
 from skimage import util, io
 from glob import glob
 
+# Fixed seed so the mixed-noise test set in noisy_images/ can be made again exactly
+SEED = 0
+rng = np.random.default_rng(SEED)
+
 # Function to add a random combination of noise to the image
 def add_random_combined_noise(image):
     # Apply a combination of Gaussian, Poisson, and speckle noise
@@ -14,17 +18,17 @@ def add_random_combined_noise(image):
 
 # Function to add Gaussian noise
 def add_gaussian_noise(image, mean=0, var=0.01):
-    noisy_image = util.random_noise(image, mode='gaussian', mean=mean, var=var)
+    noisy_image = util.random_noise(image, mode='gaussian', mean=mean, var=var, rng=rng)
     return (noisy_image * 255).astype(np.uint8)
 
 # Function to add Poisson noise
 def add_poisson_noise(image):
-    noisy_image = util.random_noise(image, mode='poisson')
+    noisy_image = util.random_noise(image, mode='poisson', rng=rng)
     return (noisy_image * 255).astype(np.uint8)
 
 # Function to add speckle noise
 def add_speckle_noise(image):
-    noisy_image = util.random_noise(image, mode='speckle')
+    noisy_image = util.random_noise(image, mode='speckle', rng=rng)
     return (noisy_image * 255).astype(np.uint8)
 
 # Create a folder to save noisy images
@@ -34,7 +38,7 @@ os.makedirs(output_folder, exist_ok=True)
 # Path to the folder containing ground truth TIFF images
 input_folder = 'testset/McM/HR'
 
-tif_files = glob(os.path.join(input_folder, '*.tif'))
+tif_files = sorted(glob(os.path.join(input_folder, '*.tif')))
 
 # Process each TIFF image
 for file_path in tif_files:
