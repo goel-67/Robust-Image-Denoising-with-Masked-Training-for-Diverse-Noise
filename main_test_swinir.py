@@ -1,6 +1,8 @@
 import argparse
 import cv2
 import glob
+import json
+import random
 import numpy as np
 from collections import OrderedDict
 import os
@@ -42,6 +44,7 @@ def main():
     parser.add_argument('--tile_overlap', type=int, default=32, help='Overlapping of different tiles')
     parser.add_argument('--opt', type=str, help='Path to option JSON file.')
     parser.add_argument('--name', type=str, default="test", help='Name for the test run.')
+    parser.add_argument('--seed', type=int, default=0, help='Seed for the random attention mask, set before each image.')
     args = parser.parse_args()
 
     # Parse options from JSON file
@@ -50,6 +53,9 @@ def main():
     opt_net = opt['netG']
 
     device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
+    random.seed(args.seed)
+    np.random.seed(args.seed)
+    torch.manual_seed(args.seed)
 
     # Set up model
     if os.path.exists(args.model_path):
@@ -87,7 +93,8 @@ def main():
         img_lq = np.transpose(img_lq if img_lq.shape[2] == 1 else img_lq[:, :, [2, 1, 0]], (2, 0, 1))  # HCW-BGR to CHW-RGB
         img_lq = torch.from_numpy(img_lq).float().unsqueeze(0).to(device)  # CHW-RGB to NCHW-RGB
 
-        # inference
+        # inference (the attention mask is random, so seed it per image to make each result repeatable)
+        torch.manual_seed(args.seed)
         with torch.no_grad():
             # pad input image to be a multiple of window_size
             _, _, h_old, w_old = img_lq.size()
@@ -141,6 +148,18 @@ def main():
             ave_psnr_y = sum(test_results['psnr_y']) / len(test_results['psnr_y'])
             ave_ssim_y = sum(test_results['ssim_y']) / len(test_results['ssim_y'])
             print('-- Average PSNR_Y/SSIM_Y/LPIPS: {:.2f}/{:.4f}/{:.4f}'.format(ave_psnr_y, ave_ssim_y, ave_lpips))
+
+        # save every score next to the denoised images
+        names = [os.path.splitext(os.path.basename(p))[0] for p in sorted(glob.glob(os.path.join(folder, '*')))]
+        metrics = {
+            'model_path': args.model_path, 'opt': args.opt, 'folder_lq': args.folder_lq, 'folder_gt': args.folder_gt,
+            'seed': args.seed, 'device': str(device), 'num_images': len(test_results['psnr']),
+            'average': {k: sum(v) / len(v) for k, v in test_results.items() if v},
+            'per_image': {n: {k: v[i] for k, v in test_results.items() if v} for i, n in enumerate(names)},
+        }
+        with open(os.path.join(save_dir, 'metrics.json'), 'w') as f:
+            json.dump(metrics, f, indent=2)
+        print(f'Scores saved to {os.path.join(save_dir, "metrics.json")}')
 
 def define_model(args):
     if args.task == 'masked_denoising':
