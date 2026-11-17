@@ -292,13 +292,20 @@ def define_model(args):
         print("Removing 'module.' prefix from state_dict keys.")
         state_dict = remove_module_prefix(state_dict, 'module.')
 
-    # Load the state_dict into the model
+    # Load the state_dict into the model. Checkpoints saved by scripts/export_model.py leave out the
+    # attention-mask and relative-position buffers, which the model rebuilds itself; any other
+    # missing or extra key stops the test.
+    rebuilt_buffers = ('attn_mask', 'relative_position_index')
     try:
-        model.load_state_dict(state_dict, strict=True)
-        print("Model loaded successfully.")
+        missing, unexpected = model.load_state_dict(state_dict, strict=False)
     except RuntimeError as e:
         print("Error loading state_dict:", e)
         exit(1)
+    missing = [k for k in missing if not k.endswith(rebuilt_buffers)]
+    if missing or unexpected:
+        print("Error loading state_dict: missing keys", missing, "unexpected keys", unexpected)
+        exit(1)
+    print("Model loaded successfully.")
 
     return model
 
