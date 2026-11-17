@@ -120,7 +120,9 @@ def main():
 
             psnr = util.calculate_psnr(output, img_gt, border=border)
             ssim = util.calculate_ssim(output, img_gt, border=border)
-            lpips_ = loss_fn_alex(im2tensor(output).to(device), im2tensor(img_gt).to(device)).item()
+            # LPIPS expects RGB; output and img_gt are BGR here
+            to_rgb = lambda im: im[:, :, ::-1] if im.ndim == 3 else im
+            lpips_ = loss_fn_alex(im2tensor(to_rgb(output)).to(device), im2tensor(to_rgb(img_gt)).to(device)).item()
             test_results['psnr'].append(psnr)
             test_results['ssim'].append(ssim)
             test_results['lpips'].append(lpips_)
