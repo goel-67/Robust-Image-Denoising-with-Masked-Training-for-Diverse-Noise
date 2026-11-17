@@ -1,0 +1,13 @@
+# Python bytecode caches
+__pycache__/
+*.py[cod]
+
+# Jupyter checkpoints
+.ipynb_checkpoints/
+
+# Windows download markers
+*:Zone.Identifier
+
+# Virtual environments
+.venv/
+venv/
