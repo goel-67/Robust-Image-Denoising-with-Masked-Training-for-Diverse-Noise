@@ -109,10 +109,18 @@ def main(json_path='options/train_msrresnet_psnr.json'):
     parser.add_argument('--launcher', default='pytorch', help='job launcher')
     parser.add_argument('--local_rank', type=int, default=0)
     parser.add_argument('--dist', default=False, action='store_true', help='Use distributed training')  # <-- Added help description for distributed training
+    parser.add_argument('--seed', type=int, default=None,
+                        help='Override train.manual_seed; the run is saved under <task>_seed<N>')
 
     args = parser.parse_args()
     opt = option.parse(args.opt, is_train=True)
     opt['dist'] = args.dist
+    if args.seed is not None:
+        opt['train']['manual_seed'] = args.seed
+        opt['task'] = f"{opt['task']}_seed{args.seed}"
+        path_task = os.path.join(opt['path']['root'], opt['task'])
+        opt['path'].update(task=path_task, log=path_task, options=os.path.join(path_task, 'options'),
+                           models=os.path.join(path_task, 'models'), images=os.path.join(path_task, 'images'))
 
     # Ensure noise types are defined in options  # <-- Added to ensure noise types exist
     if 'datasets' in opt and 'train' in opt['datasets']:
