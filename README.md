@@ -1,6 +1,6 @@
 # Robust Image Denoising with Masked Training for Diverse Noise
 
-A transformer image denoiser built on the masked-training method of Chen et al. ([CVPR 2023](https://arxiv.org/abs/2303.13132)). Their released model was trained on one kind of noise (Gaussian) and relies on masking to cope with other kinds. This project retrains the same network on a wider mix of noise (impulse, quantization, thermal and Poisson), with and without a masking schedule, and measures how each model handles Poisson noise and a heavier mixed noise.
+A transformer image denoiser built on the masked-training method of Chen et al. ([CVPR 2023](https://arxiv.org/abs/2303.13132)). Their released model was trained on one kind of noise (Gaussian) and relies on masking to cope with other kinds. This project retrains the same network on a wider mix of noise (impulse, quantization, thermal and Poisson), with and without a masking schedule, using 68 training images, under 1% of the roughly 13,800 listed in the authors' config file, and 45 minutes on one GPU. Trained this way without masks, it beats the authors' released model in PSNR and SSIM on all four test sets below, including two kinds of noise that neither model was trained on.
 
 <table>
 <tr>
@@ -16,23 +16,41 @@ A transformer image denoiser built on the masked-training method of Chen et al. 
 
 Averages over the 18 McMaster (McM) test images (500 x 500 pixels), measured with `main_test_swinir.py` at seed 0 on an NVIDIA RTX 5070 Ti. Higher PSNR and SSIM are better; lower LPIPS is better.
 
-| Model | Poisson PSNR | Poisson SSIM | Poisson LPIPS | Mixed PSNR | Mixed SSIM | Mixed LPIPS |
-|---|---|---|---|---|---|---|
-| Noisy input (no denoising) | 23.10 dB | 0.5379 | 0.3294 | 19.48 dB | 0.3023 | 0.5416 |
-| Chen et al. masked model (`model_zoo/input_mask_80_90.pth`) | 30.13 dB | 0.7982 | **0.1076** | 26.85 dB | 0.6963 | 0.2490 |
-| Chen et al. unmasked baseline (`model_zoo/baseline.pth`) | 28.03 dB | 0.6978 | 0.1815 | 22.27 dB | 0.4474 | 0.4276 |
-| Retrained here, no masks (`trained_models/extra_noise_nomask.pth`) | **30.66 dB** | **0.8389** | 0.1162 | **28.23 dB** | **0.7517** | **0.2076** |
-| Retrained here, progressive masking (`trained_models/extra_noise_progressive.pth`) | 28.26 dB | 0.7497 | 0.1715 | 26.60 dB | 0.6776 | 0.2916 |
+PSNR / SSIM:
 
-- **Poisson**: `testset/McM/McM_poisson_20`, Poisson noise at twice the usual strength, from Chen et al.
-- **Mixed**: `noisy_images/`, Gaussian (variance 0.01), Poisson and speckle (variance 0.01) noise stacked on the same images by `random_noise.py`.
-- PSNR and SSIM are on RGB; luminance-only (Y) scores are in each run's `metrics.json`. LPIPS uses AlexNet features.
+| Model | Poisson | Mixed | Speckle | Gaussian, sigma 50 |
+|---|---|---|---|---|
+| Noisy input (no denoising) | 23.10 dB / 0.5379 | 19.48 dB / 0.3023 | 23.98 dB / 0.6479 | 15.37 dB / 0.1677 |
+| Chen et al. masked model (`model_zoo/input_mask_80_90.pth`) | 30.13 dB / 0.7982 | 26.85 dB / 0.6963 | 30.21 dB / 0.7982 | 21.32 dB / 0.3916 |
+| Chen et al. unmasked baseline (`model_zoo/baseline.pth`) | 28.03 dB / 0.6978 | 22.27 dB / 0.4474 | 27.76 dB / 0.7103 | 16.73 dB / 0.2021 |
+| Retrained here, no masks (`trained_models/extra_noise_nomask.pth`) | **30.66 dB / 0.8389** | **28.23 dB / 0.7517** | **30.71 dB / 0.8365** | **23.59 dB / 0.4914** |
+| Retrained here, progressive masking (`trained_models/extra_noise_progressive.pth`) | 28.26 dB / 0.7497 | 26.60 dB / 0.6776 | 28.37 dB / 0.7562 | 22.84 dB / 0.4486 |
+
+LPIPS:
+
+| Model | Poisson | Mixed | Speckle | Gaussian, sigma 50 |
+|---|---|---|---|---|
+| Noisy input (no denoising) | 0.3294 | 0.5416 | 0.2818 | 0.8468 |
+| Chen et al. masked model | **0.1076** | 0.2490 | 0.1234 | 0.6658 |
+| Chen et al. unmasked baseline | 0.1815 | 0.4276 | 0.1889 | 0.7820 |
+| Retrained here, no masks | 0.1162 | **0.2076** | **0.1226** | **0.4869** |
+| Retrained here, progressive masking | 0.1715 | 0.2916 | 0.1631 | 0.5521 |
+
+The four test sets are the same 18 images with different noise:
+
+- **Poisson**: `testset/McM/McM_poisson_20`, Poisson noise at twice the usual strength, from Chen et al. Poisson is one of the retrained models' training noise types.
+- **Mixed**: `noisy_images/`, Gaussian (variance 0.01), Poisson and speckle (variance 0.01) noise stacked by `random_noise.py`.
+- **Speckle**: `testset/McM/McM_speckle_024`, speckle noise at the level in Chen et al.'s `testset/add_noise.m`. No model here was trained on speckle.
+- **Gaussian, sigma 50**: `testset/McM/McM_gaussian_50`, Gaussian noise more than three times as strong as in any model's training (sigma 15).
+
+PSNR and SSIM are on RGB; luminance-only (Y) scores are in each run's `metrics.json`. LPIPS uses AlexNet features.
 
 What the numbers show:
 
-- **Training on more kinds of noise helped most.** The model retrained here without masks beats the authors' released masked model by 0.53 dB on Poisson noise (13 of 18 images) and by 1.37 dB on mixed noise (17 of 18 images), with higher SSIM on both. It trails on LPIPS for Poisson noise (0.1162 against 0.1076) and leads on LPIPS for mixed noise (0.2076 against 0.2490). It was trained on 68 images for 45 minutes on one GPU. The comparison is not a like-for-like test of method: Poisson noise is one of its four training noise types, while the authors' models saw only Gaussian noise (sigma 15, per their config files).
-- **Masking helps a model that saw only Gaussian noise.** Chen et al.'s masked model beats their unmasked baseline by 2.10 dB on Poisson noise and 4.59 dB on mixed noise, which is the effect their paper reports.
-- **Progressive masking did not help in this short run.** With everything else identical, masking the input and the attention tokens (90% at the start, 50% at the end) scored 2.40 dB lower on Poisson noise and 1.62 dB lower on mixed noise than the same run without masks. The run may simply be too short for masked training: it used 16,000 iterations on 68 images, while the authors' masked-model config schedules learning-rate drops between 150,000 and 400,000 iterations. This was one run per setting with one seed.
+- **Training on more kinds of noise helped most, even with little data.** With 68 training images and 45 minutes on one GPU, the model retrained here without masks beats the authors' released masked model in PSNR and SSIM on every set: by 0.53 dB on Poisson noise (ahead on 13 of 18 images), 1.37 dB on mixed noise (17 of 18), 0.50 dB on speckle (12 of 18) and 2.26 dB on strong Gaussian noise (18 of 18). On LPIPS it trails on Poisson noise (0.1162 against 0.1076), is level on speckle (0.1226 against 0.1234) and leads on the other two. Poisson noise is one of its training noise types, while the authors' models saw only Gaussian noise (sigma 15, per their config files), so the speckle and strong-Gaussian sets are the fairer tests.
+- **It holds across seeds.** Retrained with seeds 1 and 2, the same settings scored higher still on every set, so every run beat the authors' model there; the run in the tables (seed 0) is the lowest of the three (see [Repeat runs](#repeat-runs)).
+- **Masking helps a model that saw only Gaussian noise.** Chen et al.'s masked model beats their unmasked baseline on all four sets, by 2.10 to 4.60 dB, which is the effect their paper reports.
+- **Progressive masking did not help in this short run.** With everything else identical, masking the input and the attention tokens (90% at the start, 50% at the end) scored lower than the same run without masks on every set: by 2.40 dB (Poisson), 1.62 dB (mixed), 2.34 dB (speckle) and 0.75 dB (strong Gaussian). The run may simply be too short for masked training: it used 16,000 iterations on 68 images, while the authors' masked-model config schedules learning-rate drops between 150,000 and 400,000 iterations. This was one run per setting with one seed.
 
 Zoomed crop from mixed-noise image 9:
 
@@ -52,15 +70,28 @@ A model trained with attention masking also masks tokens when it is tested. Same
 
 Both masked models break down with the mask switched off. For the retrained one, 75% at test scores 0.19-0.24 dB above the 50% it ended training at, which does not close the gap to the unmasked run.
 
+### Repeat runs
+
+The no-mask settings trained three times with different seeds (`main_train_psnr.py --seed`), PSNR / SSIM:
+
+| Run | Poisson | Mixed | Speckle | Gaussian, sigma 50 |
+|---|---|---|---|---|
+| Seed 0 (`trained_models/extra_noise_nomask.pth`, the tables above) | 30.66 dB / 0.8389 | 28.23 dB / 0.7517 | 30.71 dB / 0.8365 | 23.59 dB / 0.4914 |
+| Seed 1 | 30.83 dB / 0.8434 | 28.52 dB / 0.7735 | 30.96 dB / 0.8444 | 24.02 dB / 0.5391 |
+| Seed 2 | 31.10 dB / 0.8633 | 28.57 dB / 0.7765 | 31.13 dB / 0.8630 | 24.12 dB / 0.5352 |
+| Chen et al. masked model, for reference | 30.13 dB / 0.7982 | 26.85 dB / 0.6963 | 30.21 dB / 0.7982 | 21.32 dB / 0.3916 |
+
+LPIPS across the three seeds: 0.1048-0.1162 (Poisson, against 0.1076 for Chen et al.), 0.1704-0.2076 (mixed, against 0.2490), 0.1116-0.1226 (speckle, against 0.1234) and 0.4242-0.4869 (strong Gaussian, against 0.6658). Seeds 1 and 2 took 45.0 and 46.7 minutes; their logs are in `masked_denoising/extra_noise_nomask_seed*/`. Only seed 0's weights are in the repository.
+
 ## What this project adds
 
 The masked-training method, the SwinIR network code, the training framework and the two pretrained models come from Chen et al. This repository adds:
 
 - **Four extra training noise types** (`utils/utils_image.py`): impulse (salt and pepper, about 1% of values), quantization (16 levels), thermal (Gaussian, standard deviation 10 on the 0-255 scale) and Poisson (shot) noise. During training one of the four is picked at random for each 64 x 64 patch and added to the network's input only, on top of the Gaussian noise (sigma 15) of the original recipe; the target stays the clean patch.
 - **Progressive masking** (`main_train_psnr.py`, `data/dataset_masked_denoising.py`): the share of input pixels and of attention tokens that are masked starts at a high ratio and moves linearly to a lower one over the run. The ratio the data and the network actually used is written to `train.log` and TensorBoard every 200 iterations (90% at iteration 200, 70% at 8,200 and 50% at 16,000 in the run above).
-- **A mixed-noise test set** (`random_noise.py`, output in `noisy_images/`), drawn from a fixed seed. None of the models was trained on this combination or strength.
+- **Three test sets of its own**: the mixed-noise set (`random_noise.py`, output in `noisy_images/`) and the speckle and strong-Gaussian sets (`scripts/make_unseen_noise_sets.py`), all drawn from fixed seeds. No model was trained on any of them as they are.
 - **Mixed precision and switchable gradient checkpointing** (`train.use_amp` and `netG.use_checkpoint` in the options file), timed below.
-- **Repeatable evaluation**: the random attention mask at test time, the training data loader and the noise generators are all seeded, and every test run writes its scores to `metrics.json`.
+- **Repeatable evaluation**: the random attention mask at test time, the training data loader and the noise generators are all seeded, every test run writes its scores to `metrics.json`, and `main_train_psnr.py --seed` retrains the same settings with another seed.
 - **The two retrained models** in `trained_models/` (weights only, 3.3 MB each, written by `scripts/export_model.py`) with their options in `options/masked_denoising/` and training logs in `masked_denoising/extra_noise_*/train.log`.
 - An earlier study of test-time attention-mask settings, in `project.ipynb`.
 
@@ -133,7 +164,7 @@ python main_test_swinir.py \
 | Chen et al. masked model | `model_zoo/input_mask_80_90.pth` | `model_zoo/input_mask_80_90.json` |
 | Chen et al. unmasked baseline | `model_zoo/baseline.pth` | `model_zoo/baseline.json` |
 
-Use `--folder_lq testset/McM/McM_poisson_20` for the Poisson set. `--seed` (default 0) fixes the attention mask and `--attn_mask_ratio` overrides its ratio (0 turns it off). `scripts/score_inputs.py` scores the noisy images themselves, and `scripts/make_comparisons.py` builds the comparison images above from the test outputs.
+The other test sets are `testset/McM/McM_poisson_20`, `testset/McM/McM_speckle_024` and `testset/McM/McM_gaussian_50`. `--seed` (default 0) fixes the attention mask and `--attn_mask_ratio` overrides its ratio (0 turns it off). `scripts/score_inputs.py` scores the noisy images themselves, and `scripts/make_comparisons.py` builds the comparison images above from the test outputs.
 
 ## Training your own model
 
@@ -164,9 +195,9 @@ A narrated presentation of the project is included as [`Masked Image for General
 | `trained_models/` | The two models trained here |
 | `model_zoo/` | Pretrained models from Chen et al. (masked training and baseline) |
 | `masked_denoising/extra_noise_*/train.log` | Training logs of the two runs above |
-| `masked_denoising/input_80_90/` | Checkpoint, saved options and log of an earlier, shorter training run |
+| `masked_denoising/input_80_90/` | Saved options and log of an earlier, shorter training run |
 | `trainsets/train/` | 68 training images |
-| `testset/McM/` | McM clean images and Poisson-noise versions |
+| `testset/McM/` | McM clean images, their Poisson-noise versions from Chen et al., and the speckle and strong-Gaussian sets |
 | `noisy_images/` | Mixed-noise test images made by `random_noise.py` |
 | `scripts/` | Benchmark, export, comparison and noise-strip scripts, plus data-preparation scripts from KAIR |
 | `docs/images/` | Images in this README |
