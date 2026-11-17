@@ -79,7 +79,7 @@ def main():
     test_results['lpips'] = []
 
     psnr, ssim, psnr_y, ssim_y, psnr_b, lpips_ = 0, 0, 0, 0, 0, 0
-    loss_fn_alex = lpips.LPIPS(net='alex').cuda() # best forward scores
+    loss_fn_alex = lpips.LPIPS(net='alex').to(device) # best forward scores
 
     for idx, path in enumerate(sorted(glob.glob(os.path.join(folder, '*')))):
         # read image
@@ -113,7 +113,7 @@ def main():
 
             psnr = util.calculate_psnr(output, img_gt, border=border)
             ssim = util.calculate_ssim(output, img_gt, border=border)
-            lpips_ = loss_fn_alex(im2tensor(output).cuda(), im2tensor(img_gt).cuda()).item()
+            lpips_ = loss_fn_alex(im2tensor(output).to(device), im2tensor(img_gt).to(device)).item()
             test_results['psnr'].append(psnr)
             test_results['ssim'].append(ssim)
             test_results['lpips'].append(lpips_)
