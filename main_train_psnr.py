@@ -33,8 +33,9 @@ from torchvision.utils import make_grid
 # --------------------------------------------
 '''
 
-# Disable CuDNN for reproducibility or compatibility reasons
-torch.backends.cudnn.enabled = False
+# Use cuDNN and let it pick the fastest convolution kernels for the fixed training patch size
+torch.backends.cudnn.enabled = True
+torch.backends.cudnn.benchmark = True
 
 def im2tensor(image, imtype=np.uint8, cent=1., factor=255./2.):
     """
