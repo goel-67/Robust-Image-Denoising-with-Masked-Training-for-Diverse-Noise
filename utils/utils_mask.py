@@ -539,8 +539,11 @@ def input_mask(image, prob_=0.75, value=0.1):
     noise_image = noise_image - value + value * mask
     return noise_image
 
-def input_mask_with_noise(img, sf=1, lq_patchsize=64, noise_level=15, if_mask=True, mask1=75, mask2=75):
-    
+def input_mask_with_noise(img, sf=1, lq_patchsize=64, noise_level=15, if_mask=True, mask1=75, mask2=75, extra_noise=None):
+    """
+    img: clean HxWxC image in [0, 1]. Returns (noisy and masked input, clean target).
+    extra_noise: optional function applied to the input after the clean target is copied.
+    """
     h1, w1 = img.shape[:2]
     img = img.copy()[:w1 - w1 % sf, :h1 - h1 % sf, ...]  # mod crop
     h, w = img.shape[:2]
@@ -550,6 +553,8 @@ def input_mask_with_noise(img, sf=1, lq_patchsize=64, noise_level=15, if_mask=Tr
 
     hq = img.copy()
 
+    if extra_noise is not None:
+        img = extra_noise(img)
     if noise_level > 0:
         img = add_Gaussian_noise_color(img, noise_level1=noise_level, noise_level2=noise_level)
     img, hq = random_crop(img, hq, sf, lq_patchsize)

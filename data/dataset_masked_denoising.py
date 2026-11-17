@@ -68,8 +68,8 @@ class DatasetMaskedDenoising(data.Dataset):
             img_H = util.augment_img(img_H, mode=mode)
 
             img_H = util.uint2single(img_H)
-            img_H = self.apply_noise(img_H)  # <-- Added line to apply noise during training
 
+            # The extra noise goes on the input only; img_H stays the clean target
             img_L, img_H = utils_mask.input_mask_with_noise(
                 img_H, 
                 sf=self.sf, 
@@ -77,12 +77,13 @@ class DatasetMaskedDenoising(data.Dataset):
                 noise_level=self.opt['noise_level'], 
                 if_mask=self.if_mask, 
                 mask1=self.opt['mask1'], 
-                mask2=self.opt['mask2']
+                mask2=self.opt['mask2'],
+                extra_noise=self.apply_noise
             )
         else:
             img_H = util.uint2single(img_H)
-            img_H = self.apply_noise(img_H)  # <-- Added line to apply noise during non-training phase
-            img_L, img_H = utils_mask.input_mask_with_noise(img_H, self.sf, lq_patchsize=self.lq_patchsize)
+            img_L, img_H = utils_mask.input_mask_with_noise(img_H, self.sf, lq_patchsize=self.lq_patchsize,
+                                                            extra_noise=self.apply_noise)
 
         # ------------------------------------
         # L/H pairs, HWC to CHW, numpy to tensor
