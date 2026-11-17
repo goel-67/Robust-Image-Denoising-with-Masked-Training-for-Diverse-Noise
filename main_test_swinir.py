@@ -324,16 +324,12 @@ def get_image_pair(args, path):
         # img_lq = cv2.imread(f'{args.folder_lq}/{imgname}{imgext}', cv2.IMREAD_COLOR).astype(np.float32) / 255.
 
         # Attempt to read PNG first, fallback to TIF
-        try:
-            imgext = '.png'
-            img_lq = cv2.imread(f'{args.folder_lq}/{imgname}{imgext}', cv2.IMREAD_COLOR).astype(np.float32) / 255.
-            if img_lq is None:
-                raise FileNotFoundError
-        except:
-            imgext = '.tif'
-            img_lq = cv2.imread(f'{args.folder_lq}/{imgname}{imgext}', cv2.IMREAD_COLOR).astype(np.float32) / 255.
-            if img_lq is None:
-                raise FileNotFoundError(f"Low-quality image not found for {imgname}")
+        img_lq = cv2.imread(f'{args.folder_lq}/{imgname}.png', cv2.IMREAD_COLOR)
+        if img_lq is None:
+            img_lq = cv2.imread(f'{args.folder_lq}/{imgname}.tif', cv2.IMREAD_COLOR)
+        if img_lq is None:
+            raise FileNotFoundError(f"Low-quality image not found for {imgname} in {args.folder_lq} (.png or .tif)")
+        img_lq = img_lq.astype(np.float32) / 255.
 
     # 003 real-world image sr (load lq image only)
     elif args.task in ['real_sr']:
