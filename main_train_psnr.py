@@ -210,19 +210,14 @@ def main(json_path='options/train_msrresnet_psnr.json'):
     final_mask_ratio2 = 0.2
 
     # -------------------------------
-    # Set fixed hyperparameters  # <-- Added fixed hyperparameters section
+    # Learning rate and dropout come from the options file
+    # (train.G_optimizer_lr and netG.dropout_rate, which SwinIR uses as drop_rate)
     # -------------------------------
-    fixed_learning_rate = 1e-3  # Set to desired fixed learning rate
-    fixed_dropout_rate = 0.3     # Set to desired fixed dropout rate
-
     if opt['rank'] == 0:
-        logger.info(f'Training with fixed learning rate: {fixed_learning_rate} and fixed dropout rate: {fixed_dropout_rate}')
+        logger.info(f"Training with learning rate: {opt['train']['G_optimizer_lr']} "
+                    f"and dropout rate: {opt['netG']['dropout_rate'] or 0.0}")
 
-    # Update the options with fixed hyperparameters
-    opt['train']['G_optimizer_lr'] = fixed_learning_rate
-    opt['netG']['dropout_rate'] = fixed_dropout_rate
-
-    # Initialize model with updated options
+    # Initialize model
     model = define_Model(opt)
     model.init_train()
 
