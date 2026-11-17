@@ -1,0 +1,367 @@
+26-11-17 20:25:54.642 :   task: extra_noise_nomask
+  model: plain
+  gpu_ids: [0]
+  dist: False
+  scale: 1
+  n_channels: 3
+  path:[
+    root: masked_denoising
+    pretrained_netG: None
+    pretrained_netE: None
+    task: masked_denoising\extra_noise_nomask
+    log: masked_denoising\extra_noise_nomask
+    options: masked_denoising\extra_noise_nomask\options
+    models: masked_denoising\extra_noise_nomask\models
+    images: masked_denoising\extra_noise_nomask\images
+    pretrained_optimizerG: None
+  ]
+  datasets:[
+    train:[
+      name: train_dataset
+      dataset_type: masked_denoising
+      dataroot_H: trainsets/train
+      dataroot_L: None
+      H_size: 64
+      lq_patchsize: 64
+      dataloader_shuffle: True
+      dataloader_num_workers: 8
+      dataloader_batch_size: 16
+      dataset_enlarge_ratio: 100
+      noise_level: 15
+      noise_types: ['impulse', 'quantization', 'thermal', 'poisson']
+      if_mask: False
+      mask1: 0
+      mask2: 0
+      phase: train
+      scale: 1
+      n_channels: 3
+    ]
+    test:[
+      name: test_dataset
+      dataset_type: plain
+      dataroot_H: testset/McM/HR
+      dataroot_L: testset/McM/McM_poisson_20
+      phase: test
+      scale: 1
+      n_channels: 3
+    ]
+  ]
+  netG:[
+    net_type: swinir
+    upscale: 1
+    in_chans: 3
+    img_size: 64
+    window_size: 8
+    img_range: 1.0
+    depths: [6, 6, 6, 6]
+    embed_dim: 60
+    num_heads: [6, 6, 6, 6]
+    mlp_ratio: 2
+    upsampler: None
+    resi_connection: 3conv
+    init_type: default
+    talking_heads: False
+    attn_fn: softmax
+    head_scale: False
+    on_attn: False
+    use_mask: False
+    mask_ratio1: 75
+    mask_ratio2: 75
+    mask_is_diff: False
+    type: stand
+    dropout_rate: 0.0
+    use_checkpoint: False
+    scale: 1
+  ]
+  train:[
+    manual_seed: 0
+    total_iter: 16000
+    use_amp: True
+    G_lossfn_type: l1
+    G_lossfn_weight: 1.0
+    E_decay: 0.999
+    G_optimizer_type: adam
+    G_optimizer_lr: 0.0002
+    G_optimizer_wd: 0
+    G_optimizer_clipgrad: None
+    G_optimizer_reuse: True
+    G_scheduler_type: MultiStepLR
+    G_scheduler_milestones: [8000, 12000, 14400]
+    G_scheduler_gamma: 0.5
+    G_regularizer_orthstep: None
+    G_regularizer_clipstep: None
+    G_param_strict: True
+    E_param_strict: True
+    checkpoint_test: 4000
+    checkpoint_save: 16000
+    checkpoint_print: 200
+    save_image: []
+    F_feature_layer: 34
+    F_weights: 1.0
+    F_lossfn_type: l1
+    F_use_input_norm: True
+    F_use_range_norm: False
+    G_optimizer_betas: [0.9, 0.999]
+    G_scheduler_restart_weights: 1
+  ]
+  opt_path: options/masked_denoising/extra_noise_nomask.json
+  is_train: True
+  merge_bn: False
+  merge_bn_startpoint: -1
+  find_unused_parameters: True
+  use_static_graph: False
+  num_gpu: 1
+  rank: 0
+  world_size: 1
+
+26-11-17 20:25:55.105 : Number of train images: 6,800, iters: 425
+26-11-17 20:25:55.105 : Training with learning rate: 0.0002 and dropout rate: 0.0
+26-11-17 20:25:55.353 : Total training iterations: 16,000 (425 per epoch)
+26-11-17 20:26:37.957 : Current Step: 200
+26-11-17 20:26:38.133 : <epoch:  0, iter:     200, lr:2.000e-04, 0.213 s/iter> G_loss: 3.093e-02 
+26-11-17 20:27:11.687 : Current Step: 400
+26-11-17 20:27:11.853 : <epoch:  0, iter:     400, lr:2.000e-04, 0.169 s/iter> G_loss: 2.730e-02 
+26-11-17 20:27:45.166 : Current Step: 600
+26-11-17 20:27:45.334 : <epoch:  1, iter:     600, lr:2.000e-04, 0.167 s/iter> G_loss: 2.946e-02 
+26-11-17 20:28:18.569 : Current Step: 800
+26-11-17 20:28:18.733 : <epoch:  1, iter:     800, lr:2.000e-04, 0.167 s/iter> G_loss: 2.595e-02 
+26-11-17 20:28:51.949 : Current Step: 1000
+26-11-17 20:28:52.116 : <epoch:  2, iter:   1,000, lr:2.000e-04, 0.167 s/iter> G_loss: 2.840e-02 
+26-11-17 20:29:25.236 : Current Step: 1200
+26-11-17 20:29:25.402 : <epoch:  2, iter:   1,200, lr:2.000e-04, 0.166 s/iter> G_loss: 2.531e-02 
+26-11-17 20:29:58.579 : Current Step: 1400
+26-11-17 20:29:58.743 : <epoch:  3, iter:   1,400, lr:2.000e-04, 0.167 s/iter> G_loss: 2.590e-02 
+26-11-17 20:30:31.845 : Current Step: 1600
+26-11-17 20:30:32.012 : <epoch:  3, iter:   1,600, lr:2.000e-04, 0.166 s/iter> G_loss: 2.520e-02 
+26-11-17 20:31:05.181 : Current Step: 1800
+26-11-17 20:31:05.347 : <epoch:  4, iter:   1,800, lr:2.000e-04, 0.167 s/iter> G_loss: 2.716e-02 
+26-11-17 20:31:38.720 : Current Step: 2000
+26-11-17 20:31:38.888 : <epoch:  4, iter:   2,000, lr:2.000e-04, 0.168 s/iter> G_loss: 2.395e-02 
+26-11-17 20:32:12.324 : Current Step: 2200
+26-11-17 20:32:12.489 : <epoch:  5, iter:   2,200, lr:2.000e-04, 0.168 s/iter> G_loss: 2.472e-02 
+26-11-17 20:32:45.622 : Current Step: 2400
+26-11-17 20:32:45.793 : <epoch:  5, iter:   2,400, lr:2.000e-04, 0.167 s/iter> G_loss: 2.286e-02 
+26-11-17 20:33:18.931 : Current Step: 2600
+26-11-17 20:33:19.098 : <epoch:  6, iter:   2,600, lr:2.000e-04, 0.167 s/iter> G_loss: 2.265e-02 
+26-11-17 20:33:52.239 : Current Step: 2800
+26-11-17 20:33:52.405 : <epoch:  6, iter:   2,800, lr:2.000e-04, 0.167 s/iter> G_loss: 2.397e-02 
+26-11-17 20:34:25.562 : Current Step: 3000
+26-11-17 20:34:25.729 : <epoch:  7, iter:   3,000, lr:2.000e-04, 0.167 s/iter> G_loss: 2.419e-02 
+26-11-17 20:34:58.909 : Current Step: 3200
+26-11-17 20:34:59.081 : <epoch:  7, iter:   3,200, lr:2.000e-04, 0.167 s/iter> G_loss: 2.201e-02 
+26-11-17 20:35:32.159 : Current Step: 3400
+26-11-17 20:35:32.330 : <epoch:  7, iter:   3,400, lr:2.000e-04, 0.166 s/iter> G_loss: 2.237e-02 
+26-11-17 20:36:05.531 : Current Step: 3600
+26-11-17 20:36:05.697 : <epoch:  8, iter:   3,600, lr:2.000e-04, 0.167 s/iter> G_loss: 2.273e-02 
+26-11-17 20:36:38.820 : Current Step: 3800
+26-11-17 20:36:38.988 : <epoch:  8, iter:   3,800, lr:2.000e-04, 0.166 s/iter> G_loss: 2.266e-02 
+26-11-17 20:37:12.181 : Current Step: 4000
+26-11-17 20:37:12.348 : <epoch:  9, iter:   4,000, lr:2.000e-04, 0.167 s/iter> G_loss: 2.196e-02 
+26-11-17 20:37:21.873 : ---1-->                1.png | PSNR: 24.96 dB; SSIM: 0.7885; PSNR_Y: 30.04 dB; SSIM_Y: 0.8815; LPIPS: 0.1127
+26-11-17 20:37:22.433 : ---2-->               10.png | PSNR: 30.77 dB; SSIM: 0.8561; PSNR_Y: 34.78 dB; SSIM_Y: 0.9222; LPIPS: 0.1279
+26-11-17 20:37:22.999 : ---3-->               11.png | PSNR: 32.10 dB; SSIM: 0.8498; PSNR_Y: 35.77 dB; SSIM_Y: 0.9250; LPIPS: 0.1247
+26-11-17 20:37:23.529 : ---4-->               12.png | PSNR: 30.69 dB; SSIM: 0.8069; PSNR_Y: 33.88 dB; SSIM_Y: 0.8762; LPIPS: 0.2136
+26-11-17 20:37:24.108 : ---5-->               13.png | PSNR: 31.36 dB; SSIM: 0.7376; PSNR_Y: 34.33 dB; SSIM_Y: 0.8202; LPIPS: 0.3147
+26-11-17 20:37:24.656 : ---6-->               14.png | PSNR: 31.94 dB; SSIM: 0.8254; PSNR_Y: 35.63 dB; SSIM_Y: 0.9024; LPIPS: 0.1492
+26-11-17 20:37:25.214 : ---7-->               15.png | PSNR: 32.00 dB; SSIM: 0.8439; PSNR_Y: 36.32 dB; SSIM_Y: 0.9204; LPIPS: 0.1341
+26-11-17 20:37:25.757 : ---8-->               16.png | PSNR: 28.04 dB; SSIM: 0.8197; PSNR_Y: 32.39 dB; SSIM_Y: 0.9037; LPIPS: 0.0808
+26-11-17 20:37:26.321 : ---9-->               17.png | PSNR: 26.54 dB; SSIM: 0.7927; PSNR_Y: 33.51 dB; SSIM_Y: 0.8997; LPIPS: 0.1270
+26-11-17 20:37:26.859 : --10-->               18.png | PSNR: 29.35 dB; SSIM: 0.8399; PSNR_Y: 32.29 dB; SSIM_Y: 0.8927; LPIPS: 0.1030
+26-11-17 20:37:27.432 : --11-->                2.png | PSNR: 29.90 dB; SSIM: 0.8374; PSNR_Y: 33.69 dB; SSIM_Y: 0.9085; LPIPS: 0.1237
+26-11-17 20:37:27.973 : --12-->                3.png | PSNR: 28.57 dB; SSIM: 0.8519; PSNR_Y: 31.43 dB; SSIM_Y: 0.8952; LPIPS: 0.1036
+26-11-17 20:37:28.520 : --13-->                4.png | PSNR: 28.69 dB; SSIM: 0.8391; PSNR_Y: 31.64 dB; SSIM_Y: 0.8820; LPIPS: 0.1980
+26-11-17 20:37:29.079 : --14-->                5.png | PSNR: 28.39 dB; SSIM: 0.7927; PSNR_Y: 32.45 dB; SSIM_Y: 0.8747; LPIPS: 0.1609
+26-11-17 20:37:29.620 : --15-->                6.png | PSNR: 29.76 dB; SSIM: 0.8237; PSNR_Y: 34.41 dB; SSIM_Y: 0.9010; LPIPS: 0.1370
+26-11-17 20:37:30.164 : --16-->                7.png | PSNR: 30.45 dB; SSIM: 0.8435; PSNR_Y: 32.46 dB; SSIM_Y: 0.8850; LPIPS: 0.1558
+26-11-17 20:37:30.722 : --17-->                8.png | PSNR: 32.67 dB; SSIM: 0.8765; PSNR_Y: 35.46 dB; SSIM_Y: 0.9525; LPIPS: 0.0882
+26-11-17 20:37:31.269 : --18-->                9.png | PSNR: 29.91 dB; SSIM: 0.8052; PSNR_Y: 33.65 dB; SSIM_Y: 0.8763; LPIPS: 0.1782
+26-11-17 20:37:31.740 : <epoch:  9, iter:   4,000, Average: PSNR: 29.78 dB; SSIM: 0.8239; PSNR_Y: 33.56 dB; SSIM_Y: 0.8955; LPIPS: 0.1463>
+26-11-17 20:37:31.740 : --- Best PSNRY --->   iter:   4,000, Average: PSNR_Y: 33.56 dB
+
+26-11-17 20:38:04.890 : Current Step: 4200
+26-11-17 20:38:05.056 : <epoch:  9, iter:   4,200, lr:2.000e-04, 0.264 s/iter> G_loss: 2.095e-02 
+26-11-17 20:38:38.279 : Current Step: 4400
+26-11-17 20:38:38.442 : <epoch: 10, iter:   4,400, lr:2.000e-04, 0.167 s/iter> G_loss: 2.168e-02 
+26-11-17 20:39:11.576 : Current Step: 4600
+26-11-17 20:39:11.743 : <epoch: 10, iter:   4,600, lr:2.000e-04, 0.167 s/iter> G_loss: 2.095e-02 
+26-11-17 20:39:44.928 : Current Step: 4800
+26-11-17 20:39:45.096 : <epoch: 11, iter:   4,800, lr:2.000e-04, 0.167 s/iter> G_loss: 2.021e-02 
+26-11-17 20:40:18.411 : Current Step: 5000
+26-11-17 20:40:18.576 : <epoch: 11, iter:   5,000, lr:2.000e-04, 0.167 s/iter> G_loss: 1.979e-02 
+26-11-17 20:40:51.749 : Current Step: 5200
+26-11-17 20:40:51.912 : <epoch: 12, iter:   5,200, lr:2.000e-04, 0.167 s/iter> G_loss: 1.903e-02 
+26-11-17 20:41:25.071 : Current Step: 5400
+26-11-17 20:41:25.237 : <epoch: 12, iter:   5,400, lr:2.000e-04, 0.167 s/iter> G_loss: 2.288e-02 
+26-11-17 20:41:58.411 : Current Step: 5600
+26-11-17 20:41:58.574 : <epoch: 13, iter:   5,600, lr:2.000e-04, 0.167 s/iter> G_loss: 2.139e-02 
+26-11-17 20:42:31.755 : Current Step: 5800
+26-11-17 20:42:31.923 : <epoch: 13, iter:   5,800, lr:2.000e-04, 0.167 s/iter> G_loss: 2.474e-02 
+26-11-17 20:43:05.121 : Current Step: 6000
+26-11-17 20:43:05.291 : <epoch: 14, iter:   6,000, lr:2.000e-04, 0.167 s/iter> G_loss: 2.134e-02 
+26-11-17 20:43:38.452 : Current Step: 6200
+26-11-17 20:43:38.626 : <epoch: 14, iter:   6,200, lr:2.000e-04, 0.167 s/iter> G_loss: 2.355e-02 
+26-11-17 20:44:11.924 : Current Step: 6400
+26-11-17 20:44:12.089 : <epoch: 15, iter:   6,400, lr:2.000e-04, 0.167 s/iter> G_loss: 1.998e-02 
+26-11-17 20:44:45.228 : Current Step: 6600
+26-11-17 20:44:45.393 : <epoch: 15, iter:   6,600, lr:2.000e-04, 0.167 s/iter> G_loss: 2.185e-02 
+26-11-17 20:45:18.571 : Current Step: 6800
+26-11-17 20:45:18.735 : <epoch: 15, iter:   6,800, lr:2.000e-04, 0.167 s/iter> G_loss: 2.092e-02 
+26-11-17 20:45:51.914 : Current Step: 7000
+26-11-17 20:45:52.078 : <epoch: 16, iter:   7,000, lr:2.000e-04, 0.167 s/iter> G_loss: 2.190e-02 
+26-11-17 20:46:25.194 : Current Step: 7200
+26-11-17 20:46:25.360 : <epoch: 16, iter:   7,200, lr:2.000e-04, 0.166 s/iter> G_loss: 2.215e-02 
+26-11-17 20:46:58.569 : Current Step: 7400
+26-11-17 20:46:58.735 : <epoch: 17, iter:   7,400, lr:2.000e-04, 0.167 s/iter> G_loss: 2.031e-02 
+26-11-17 20:47:31.874 : Current Step: 7600
+26-11-17 20:47:32.038 : <epoch: 17, iter:   7,600, lr:2.000e-04, 0.167 s/iter> G_loss: 2.048e-02 
+26-11-17 20:48:05.352 : Current Step: 7800
+26-11-17 20:48:05.516 : <epoch: 18, iter:   7,800, lr:2.000e-04, 0.167 s/iter> G_loss: 2.033e-02 
+26-11-17 20:48:38.625 : Current Step: 8000
+26-11-17 20:48:38.790 : <epoch: 18, iter:   8,000, lr:1.000e-04, 0.166 s/iter> G_loss: 2.207e-02 
+26-11-17 20:48:41.933 : ---1-->                1.png | PSNR: 24.89 dB; SSIM: 0.7894; PSNR_Y: 29.76 dB; SSIM_Y: 0.8778; LPIPS: 0.1109
+26-11-17 20:48:42.485 : ---2-->               10.png | PSNR: 30.34 dB; SSIM: 0.8472; PSNR_Y: 34.11 dB; SSIM_Y: 0.9247; LPIPS: 0.1169
+26-11-17 20:48:43.037 : ---3-->               11.png | PSNR: 31.87 dB; SSIM: 0.8330; PSNR_Y: 35.20 dB; SSIM_Y: 0.9266; LPIPS: 0.1095
+26-11-17 20:48:43.582 : ---4-->               12.png | PSNR: 31.22 dB; SSIM: 0.8367; PSNR_Y: 34.34 dB; SSIM_Y: 0.9050; LPIPS: 0.1853
+26-11-17 20:48:44.132 : ---5-->               13.png | PSNR: 32.08 dB; SSIM: 0.7813; PSNR_Y: 35.12 dB; SSIM_Y: 0.8559; LPIPS: 0.2865
+26-11-17 20:48:44.673 : ---6-->               14.png | PSNR: 31.96 dB; SSIM: 0.8282; PSNR_Y: 35.48 dB; SSIM_Y: 0.9148; LPIPS: 0.1269
+26-11-17 20:48:45.221 : ---7-->               15.png | PSNR: 31.90 dB; SSIM: 0.8169; PSNR_Y: 35.79 dB; SSIM_Y: 0.9261; LPIPS: 0.1221
+26-11-17 20:48:45.762 : ---8-->               16.png | PSNR: 27.82 dB; SSIM: 0.8220; PSNR_Y: 32.00 dB; SSIM_Y: 0.9027; LPIPS: 0.0685
+26-11-17 20:48:46.327 : ---9-->               17.png | PSNR: 25.96 dB; SSIM: 0.7688; PSNR_Y: 32.30 dB; SSIM_Y: 0.8873; LPIPS: 0.1356
+26-11-17 20:48:46.872 : --10-->               18.png | PSNR: 29.69 dB; SSIM: 0.8505; PSNR_Y: 32.50 dB; SSIM_Y: 0.8972; LPIPS: 0.0987
+26-11-17 20:48:47.431 : --11-->                2.png | PSNR: 29.59 dB; SSIM: 0.8344; PSNR_Y: 33.66 dB; SSIM_Y: 0.9092; LPIPS: 0.1208
+26-11-17 20:48:47.985 : --12-->                3.png | PSNR: 28.95 dB; SSIM: 0.8705; PSNR_Y: 31.92 dB; SSIM_Y: 0.9103; LPIPS: 0.0891
+26-11-17 20:48:48.548 : --13-->                4.png | PSNR: 28.69 dB; SSIM: 0.8455; PSNR_Y: 31.39 dB; SSIM_Y: 0.8816; LPIPS: 0.1846
+26-11-17 20:48:49.088 : --14-->                5.png | PSNR: 28.37 dB; SSIM: 0.8040; PSNR_Y: 32.54 dB; SSIM_Y: 0.8809; LPIPS: 0.1561
+26-11-17 20:48:49.643 : --15-->                6.png | PSNR: 29.57 dB; SSIM: 0.8246; PSNR_Y: 34.43 dB; SSIM_Y: 0.9045; LPIPS: 0.1384
+26-11-17 20:48:50.182 : --16-->                7.png | PSNR: 30.53 dB; SSIM: 0.8465; PSNR_Y: 32.54 dB; SSIM_Y: 0.8892; LPIPS: 0.1346
+26-11-17 20:48:50.752 : --17-->                8.png | PSNR: 32.80 dB; SSIM: 0.8967; PSNR_Y: 35.57 dB; SSIM_Y: 0.9549; LPIPS: 0.0837
+26-11-17 20:48:51.307 : --18-->                9.png | PSNR: 30.08 dB; SSIM: 0.8180; PSNR_Y: 34.05 dB; SSIM_Y: 0.8920; LPIPS: 0.1622
+26-11-17 20:48:51.798 : <epoch: 18, iter:   8,000, Average: PSNR: 29.79 dB; SSIM: 0.8286; PSNR_Y: 33.48 dB; SSIM_Y: 0.9023; LPIPS: 0.1350>
+26-11-17 20:48:51.798 : --- Best PSNRY --->   iter:   4,000, Average: PSNR_Y: 33.56 dB
+
+26-11-17 20:49:25.033 : Current Step: 8200
+26-11-17 20:49:25.201 : <epoch: 19, iter:   8,200, lr:1.000e-04, 0.232 s/iter> G_loss: 1.695e-02 
+26-11-17 20:49:58.450 : Current Step: 8400
+26-11-17 20:49:58.615 : <epoch: 19, iter:   8,400, lr:1.000e-04, 0.167 s/iter> G_loss: 2.028e-02 
+26-11-17 20:50:31.813 : Current Step: 8600
+26-11-17 20:50:31.981 : <epoch: 20, iter:   8,600, lr:1.000e-04, 0.167 s/iter> G_loss: 2.097e-02 
+26-11-17 20:51:05.054 : Current Step: 8800
+26-11-17 20:51:05.224 : <epoch: 20, iter:   8,800, lr:1.000e-04, 0.166 s/iter> G_loss: 1.932e-02 
+26-11-17 20:51:38.795 : Current Step: 9000
+26-11-17 20:51:38.965 : <epoch: 21, iter:   9,000, lr:1.000e-04, 0.169 s/iter> G_loss: 1.979e-02 
+26-11-17 20:52:11.960 : Current Step: 9200
+26-11-17 20:52:12.122 : <epoch: 21, iter:   9,200, lr:1.000e-04, 0.166 s/iter> G_loss: 1.818e-02 
+26-11-17 20:52:44.134 : Current Step: 9400
+26-11-17 20:52:44.289 : <epoch: 22, iter:   9,400, lr:1.000e-04, 0.161 s/iter> G_loss: 1.981e-02 
+26-11-17 20:53:17.721 : Current Step: 9600
+26-11-17 20:53:17.887 : <epoch: 22, iter:   9,600, lr:1.000e-04, 0.168 s/iter> G_loss: 1.964e-02 
+26-11-17 20:53:51.234 : Current Step: 9800
+26-11-17 20:53:51.405 : <epoch: 23, iter:   9,800, lr:1.000e-04, 0.168 s/iter> G_loss: 2.143e-02 
+26-11-17 20:54:24.468 : Current Step: 10000
+26-11-17 20:54:24.621 : <epoch: 23, iter:  10,000, lr:1.000e-04, 0.166 s/iter> G_loss: 1.798e-02 
+26-11-17 20:54:56.515 : Current Step: 10200
+26-11-17 20:54:56.678 : <epoch: 23, iter:  10,200, lr:1.000e-04, 0.160 s/iter> G_loss: 1.942e-02 
+26-11-17 20:55:29.732 : Current Step: 10400
+26-11-17 20:55:29.897 : <epoch: 24, iter:  10,400, lr:1.000e-04, 0.166 s/iter> G_loss: 2.103e-02 
+26-11-17 20:56:03.019 : Current Step: 10600
+26-11-17 20:56:03.181 : <epoch: 24, iter:  10,600, lr:1.000e-04, 0.166 s/iter> G_loss: 2.057e-02 
+26-11-17 20:56:35.910 : Current Step: 10800
+26-11-17 20:56:36.066 : <epoch: 25, iter:  10,800, lr:1.000e-04, 0.164 s/iter> G_loss: 1.979e-02 
+26-11-17 20:57:06.879 : Current Step: 11000
+26-11-17 20:57:07.033 : <epoch: 25, iter:  11,000, lr:1.000e-04, 0.155 s/iter> G_loss: 2.007e-02 
+26-11-17 20:57:38.019 : Current Step: 11200
+26-11-17 20:57:38.175 : <epoch: 26, iter:  11,200, lr:1.000e-04, 0.156 s/iter> G_loss: 1.969e-02 
+26-11-17 20:58:09.131 : Current Step: 11400
+26-11-17 20:58:09.284 : <epoch: 26, iter:  11,400, lr:1.000e-04, 0.156 s/iter> G_loss: 2.072e-02 
+26-11-17 20:58:40.955 : Current Step: 11600
+26-11-17 20:58:41.108 : <epoch: 27, iter:  11,600, lr:1.000e-04, 0.159 s/iter> G_loss: 1.788e-02 
+26-11-17 20:59:11.845 : Current Step: 11800
+26-11-17 20:59:12.000 : <epoch: 27, iter:  11,800, lr:1.000e-04, 0.154 s/iter> G_loss: 1.975e-02 
+26-11-17 20:59:42.840 : Current Step: 12000
+26-11-17 20:59:42.994 : <epoch: 28, iter:  12,000, lr:5.000e-05, 0.155 s/iter> G_loss: 1.989e-02 
+26-11-17 20:59:46.189 : ---1-->                1.png | PSNR: 25.20 dB; SSIM: 0.7935; PSNR_Y: 29.63 dB; SSIM_Y: 0.8784; LPIPS: 0.1023
+26-11-17 20:59:46.755 : ---2-->               10.png | PSNR: 31.09 dB; SSIM: 0.8482; PSNR_Y: 35.26 dB; SSIM_Y: 0.9330; LPIPS: 0.0959
+26-11-17 20:59:47.319 : ---3-->               11.png | PSNR: 32.36 dB; SSIM: 0.8094; PSNR_Y: 36.00 dB; SSIM_Y: 0.9318; LPIPS: 0.0974
+26-11-17 20:59:47.847 : ---4-->               12.png | PSNR: 32.06 dB; SSIM: 0.8575; PSNR_Y: 35.28 dB; SSIM_Y: 0.9236; LPIPS: 0.1645
+26-11-17 20:59:48.349 : ---5-->               13.png | PSNR: 33.20 dB; SSIM: 0.8238; PSNR_Y: 36.50 dB; SSIM_Y: 0.8935; LPIPS: 0.2515
+26-11-17 20:59:48.874 : ---6-->               14.png | PSNR: 32.54 dB; SSIM: 0.8380; PSNR_Y: 36.66 dB; SSIM_Y: 0.9259; LPIPS: 0.1145
+26-11-17 20:59:49.412 : ---7-->               15.png | PSNR: 32.62 dB; SSIM: 0.8401; PSNR_Y: 36.84 dB; SSIM_Y: 0.9328; LPIPS: 0.1146
+26-11-17 20:59:49.958 : ---8-->               16.png | PSNR: 28.90 dB; SSIM: 0.8119; PSNR_Y: 32.32 dB; SSIM_Y: 0.9053; LPIPS: 0.0557
+26-11-17 20:59:50.480 : ---9-->               17.png | PSNR: 26.30 dB; SSIM: 0.7665; PSNR_Y: 32.76 dB; SSIM_Y: 0.8905; LPIPS: 0.1325
+26-11-17 20:59:51.021 : --10-->               18.png | PSNR: 30.16 dB; SSIM: 0.8522; PSNR_Y: 33.22 dB; SSIM_Y: 0.9039; LPIPS: 0.0915
+26-11-17 20:59:51.545 : --11-->                2.png | PSNR: 30.07 dB; SSIM: 0.8365; PSNR_Y: 34.13 dB; SSIM_Y: 0.9127; LPIPS: 0.1121
+26-11-17 20:59:52.099 : --12-->                3.png | PSNR: 29.42 dB; SSIM: 0.8816; PSNR_Y: 32.49 dB; SSIM_Y: 0.9233; LPIPS: 0.0715
+26-11-17 20:59:52.624 : --13-->                4.png | PSNR: 29.75 dB; SSIM: 0.8742; PSNR_Y: 32.75 dB; SSIM_Y: 0.9062; LPIPS: 0.1553
+26-11-17 20:59:53.162 : --14-->                5.png | PSNR: 29.03 dB; SSIM: 0.8209; PSNR_Y: 33.15 dB; SSIM_Y: 0.8910; LPIPS: 0.1257
+26-11-17 20:59:53.690 : --15-->                6.png | PSNR: 29.98 dB; SSIM: 0.8326; PSNR_Y: 34.92 dB; SSIM_Y: 0.9097; LPIPS: 0.1212
+26-11-17 20:59:54.234 : --16-->                7.png | PSNR: 31.00 dB; SSIM: 0.8532; PSNR_Y: 32.94 dB; SSIM_Y: 0.8949; LPIPS: 0.1270
+26-11-17 20:59:54.768 : --17-->                8.png | PSNR: 33.16 dB; SSIM: 0.8781; PSNR_Y: 36.01 dB; SSIM_Y: 0.9572; LPIPS: 0.0759
+26-11-17 20:59:55.300 : --18-->                9.png | PSNR: 30.89 dB; SSIM: 0.8356; PSNR_Y: 34.97 dB; SSIM_Y: 0.9117; LPIPS: 0.1409
+26-11-17 20:59:55.795 : <epoch: 28, iter:  12,000, Average: PSNR: 30.43 dB; SSIM: 0.8363; PSNR_Y: 34.21 dB; SSIM_Y: 0.9125; LPIPS: 0.1195>
+26-11-17 20:59:55.796 : --- Best PSNRY --->   iter:  12,000, Average: PSNR_Y: 34.21 dB
+
+26-11-17 21:00:26.495 : Current Step: 12200
+26-11-17 21:00:26.650 : <epoch: 28, iter:  12,200, lr:5.000e-05, 0.218 s/iter> G_loss: 2.063e-02 
+26-11-17 21:00:57.493 : Current Step: 12400
+26-11-17 21:00:57.647 : <epoch: 29, iter:  12,400, lr:5.000e-05, 0.155 s/iter> G_loss: 1.864e-02 
+26-11-17 21:01:28.420 : Current Step: 12600
+26-11-17 21:01:28.574 : <epoch: 29, iter:  12,600, lr:5.000e-05, 0.155 s/iter> G_loss: 2.108e-02 
+26-11-17 21:01:59.355 : Current Step: 12800
+26-11-17 21:01:59.509 : <epoch: 30, iter:  12,800, lr:5.000e-05, 0.155 s/iter> G_loss: 1.919e-02 
+26-11-17 21:02:30.292 : Current Step: 13000
+26-11-17 21:02:30.461 : <epoch: 30, iter:  13,000, lr:5.000e-05, 0.155 s/iter> G_loss: 1.850e-02 
+26-11-17 21:03:00.805 : Current Step: 13200
+26-11-17 21:03:00.953 : <epoch: 31, iter:  13,200, lr:5.000e-05, 0.152 s/iter> G_loss: 1.963e-02 
+26-11-17 21:03:31.809 : Current Step: 13400
+26-11-17 21:03:31.967 : <epoch: 31, iter:  13,400, lr:5.000e-05, 0.155 s/iter> G_loss: 1.830e-02 
+26-11-17 21:04:03.513 : Current Step: 13600
+26-11-17 21:04:03.668 : <epoch: 31, iter:  13,600, lr:5.000e-05, 0.159 s/iter> G_loss: 1.710e-02 
+26-11-17 21:04:35.564 : Current Step: 13800
+26-11-17 21:04:35.727 : <epoch: 32, iter:  13,800, lr:5.000e-05, 0.160 s/iter> G_loss: 1.758e-02 
+26-11-17 21:05:08.466 : Current Step: 14000
+26-11-17 21:05:08.622 : <epoch: 32, iter:  14,000, lr:5.000e-05, 0.164 s/iter> G_loss: 1.910e-02 
+26-11-17 21:05:40.572 : Current Step: 14200
+26-11-17 21:05:40.729 : <epoch: 33, iter:  14,200, lr:5.000e-05, 0.161 s/iter> G_loss: 2.112e-02 
+26-11-17 21:06:12.585 : Current Step: 14400
+26-11-17 21:06:12.743 : <epoch: 33, iter:  14,400, lr:2.500e-05, 0.160 s/iter> G_loss: 1.892e-02 
+26-11-17 21:06:44.647 : Current Step: 14600
+26-11-17 21:06:44.801 : <epoch: 34, iter:  14,600, lr:2.500e-05, 0.160 s/iter> G_loss: 1.952e-02 
+26-11-17 21:07:16.585 : Current Step: 14800
+26-11-17 21:07:16.743 : <epoch: 34, iter:  14,800, lr:2.500e-05, 0.160 s/iter> G_loss: 1.609e-02 
+26-11-17 21:07:48.479 : Current Step: 15000
+26-11-17 21:07:48.655 : <epoch: 35, iter:  15,000, lr:2.500e-05, 0.160 s/iter> G_loss: 1.922e-02 
+26-11-17 21:08:20.471 : Current Step: 15200
+26-11-17 21:08:20.633 : <epoch: 35, iter:  15,200, lr:2.500e-05, 0.160 s/iter> G_loss: 2.131e-02 
+26-11-17 21:08:52.431 : Current Step: 15400
+26-11-17 21:08:52.585 : <epoch: 36, iter:  15,400, lr:2.500e-05, 0.160 s/iter> G_loss: 1.777e-02 
+26-11-17 21:09:24.348 : Current Step: 15600
+26-11-17 21:09:24.501 : <epoch: 36, iter:  15,600, lr:2.500e-05, 0.160 s/iter> G_loss: 1.716e-02 
+26-11-17 21:09:56.387 : Current Step: 15800
+26-11-17 21:09:56.540 : <epoch: 37, iter:  15,800, lr:2.500e-05, 0.160 s/iter> G_loss: 1.881e-02 
+26-11-17 21:10:28.379 : Current Step: 16000
+26-11-17 21:10:28.533 : <epoch: 37, iter:  16,000, lr:2.500e-05, 0.160 s/iter> G_loss: 1.818e-02 
+26-11-17 21:10:28.533 : Saving the model at step 16000.
+26-11-17 21:10:31.936 : ---1-->                1.png | PSNR: 25.46 dB; SSIM: 0.7910; PSNR_Y: 30.05 dB; SSIM_Y: 0.8817; LPIPS: 0.1001
+26-11-17 21:10:32.521 : ---2-->               10.png | PSNR: 31.56 dB; SSIM: 0.8525; PSNR_Y: 35.63 dB; SSIM_Y: 0.9357; LPIPS: 0.0907
+26-11-17 21:10:33.100 : ---3-->               11.png | PSNR: 32.62 dB; SSIM: 0.8043; PSNR_Y: 36.19 dB; SSIM_Y: 0.9332; LPIPS: 0.0948
+26-11-17 21:10:33.692 : ---4-->               12.png | PSNR: 32.41 dB; SSIM: 0.8679; PSNR_Y: 35.65 dB; SSIM_Y: 0.9314; LPIPS: 0.1557
+26-11-17 21:10:34.255 : ---5-->               13.png | PSNR: 33.49 dB; SSIM: 0.8406; PSNR_Y: 36.84 dB; SSIM_Y: 0.9067; LPIPS: 0.2438
+26-11-17 21:10:34.837 : ---6-->               14.png | PSNR: 33.05 dB; SSIM: 0.8513; PSNR_Y: 36.97 dB; SSIM_Y: 0.9291; LPIPS: 0.1100
+26-11-17 21:10:35.392 : ---7-->               15.png | PSNR: 32.83 dB; SSIM: 0.8421; PSNR_Y: 37.07 dB; SSIM_Y: 0.9347; LPIPS: 0.1170
+26-11-17 21:10:35.938 : ---8-->               16.png | PSNR: 29.23 dB; SSIM: 0.8226; PSNR_Y: 32.75 dB; SSIM_Y: 0.9073; LPIPS: 0.0552
+26-11-17 21:10:36.579 : ---9-->               17.png | PSNR: 26.38 dB; SSIM: 0.7738; PSNR_Y: 32.97 dB; SSIM_Y: 0.8941; LPIPS: 0.1320
+26-11-17 21:10:37.266 : --10-->               18.png | PSNR: 30.74 dB; SSIM: 0.8535; PSNR_Y: 33.81 dB; SSIM_Y: 0.9055; LPIPS: 0.0905
+26-11-17 21:10:37.905 : --11-->                2.png | PSNR: 30.12 dB; SSIM: 0.8325; PSNR_Y: 34.21 dB; SSIM_Y: 0.9135; LPIPS: 0.1122
+26-11-17 21:10:38.494 : --12-->                3.png | PSNR: 29.56 dB; SSIM: 0.8840; PSNR_Y: 32.50 dB; SSIM_Y: 0.9259; LPIPS: 0.0683
+26-11-17 21:10:39.161 : --13-->                4.png | PSNR: 30.06 dB; SSIM: 0.8776; PSNR_Y: 32.95 dB; SSIM_Y: 0.9083; LPIPS: 0.1492
+26-11-17 21:10:39.735 : --14-->                5.png | PSNR: 29.15 dB; SSIM: 0.8256; PSNR_Y: 33.25 dB; SSIM_Y: 0.8942; LPIPS: 0.1183
+26-11-17 21:10:40.296 : --15-->                6.png | PSNR: 30.06 dB; SSIM: 0.8341; PSNR_Y: 35.08 dB; SSIM_Y: 0.9122; LPIPS: 0.1155
+26-11-17 21:10:40.875 : --16-->                7.png | PSNR: 31.01 dB; SSIM: 0.8503; PSNR_Y: 32.95 dB; SSIM_Y: 0.8963; LPIPS: 0.1237
+26-11-17 21:10:41.460 : --17-->                8.png | PSNR: 33.06 dB; SSIM: 0.8567; PSNR_Y: 36.00 dB; SSIM_Y: 0.9572; LPIPS: 0.0772
+26-11-17 21:10:42.006 : --18-->                9.png | PSNR: 31.08 dB; SSIM: 0.8414; PSNR_Y: 35.23 dB; SSIM_Y: 0.9182; LPIPS: 0.1365
+26-11-17 21:10:42.490 : <epoch: 37, iter:  16,000, Average: PSNR: 30.66 dB; SSIM: 0.8390; PSNR_Y: 34.45 dB; SSIM_Y: 0.9158; LPIPS: 0.1161>
+26-11-17 21:10:42.490 : --- Best PSNRY --->   iter:  16,000, Average: PSNR_Y: 34.45 dB
+
+26-11-17 21:10:42.490 : Training completed: 16,000 iterations in 44.8 min. Saving the final model.
+26-11-17 21:10:42.524 : Final model saved to masked_denoising\extra_noise_nomask\models\final_model.pth
+26-11-17 21:10:42.580 : Final optimizer saved to masked_denoising\extra_noise_nomask\models\final_optimizerG.pth

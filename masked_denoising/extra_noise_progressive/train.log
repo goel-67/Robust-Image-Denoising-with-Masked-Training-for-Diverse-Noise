@@ -1,0 +1,371 @@
+26-11-17 19:39:55.309 :   task: extra_noise_progressive
+  model: plain
+  gpu_ids: [0]
+  dist: False
+  scale: 1
+  n_channels: 3
+  path:[
+    root: masked_denoising
+    pretrained_netG: None
+    pretrained_netE: None
+    task: masked_denoising\extra_noise_progressive
+    log: masked_denoising\extra_noise_progressive
+    options: masked_denoising\extra_noise_progressive\options
+    models: masked_denoising\extra_noise_progressive\models
+    images: masked_denoising\extra_noise_progressive\images
+    pretrained_optimizerG: None
+  ]
+  datasets:[
+    train:[
+      name: train_dataset
+      dataset_type: masked_denoising
+      dataroot_H: trainsets/train
+      dataroot_L: None
+      H_size: 64
+      lq_patchsize: 64
+      dataloader_shuffle: True
+      dataloader_num_workers: 8
+      dataloader_batch_size: 16
+      dataset_enlarge_ratio: 100
+      noise_level: 15
+      noise_types: ['impulse', 'quantization', 'thermal', 'poisson']
+      if_mask: True
+      mask1: 90
+      mask2: 90
+      phase: train
+      scale: 1
+      n_channels: 3
+    ]
+    test:[
+      name: test_dataset
+      dataset_type: plain
+      dataroot_H: testset/McM/HR
+      dataroot_L: testset/McM/McM_poisson_20
+      phase: test
+      scale: 1
+      n_channels: 3
+    ]
+  ]
+  netG:[
+    net_type: swinir
+    upscale: 1
+    in_chans: 3
+    img_size: 64
+    window_size: 8
+    img_range: 1.0
+    depths: [6, 6, 6, 6]
+    embed_dim: 60
+    num_heads: [6, 6, 6, 6]
+    mlp_ratio: 2
+    upsampler: None
+    resi_connection: 3conv
+    init_type: default
+    talking_heads: False
+    attn_fn: softmax
+    head_scale: False
+    on_attn: False
+    use_mask: True
+    mask_ratio1: 50
+    mask_ratio2: 50
+    mask_is_diff: False
+    type: stand
+    dropout_rate: 0.0
+    use_checkpoint: False
+    scale: 1
+  ]
+  train:[
+    manual_seed: 0
+    total_iter: 16000
+    use_amp: True
+    G_lossfn_type: l1
+    G_lossfn_weight: 1.0
+    E_decay: 0.999
+    G_optimizer_type: adam
+    G_optimizer_lr: 0.0002
+    G_optimizer_wd: 0
+    G_optimizer_clipgrad: None
+    G_optimizer_reuse: True
+    G_scheduler_type: MultiStepLR
+    G_scheduler_milestones: [8000, 12000, 14400]
+    G_scheduler_gamma: 0.5
+    G_regularizer_orthstep: None
+    G_regularizer_clipstep: None
+    G_param_strict: True
+    E_param_strict: True
+    initial_mask_ratio: 90
+    final_mask_ratio: 50
+    mask_schedule_steps: 16000
+    checkpoint_test: 4000
+    checkpoint_save: 16000
+    checkpoint_print: 200
+    save_image: []
+    F_feature_layer: 34
+    F_weights: 1.0
+    F_lossfn_type: l1
+    F_use_input_norm: True
+    F_use_range_norm: False
+    G_optimizer_betas: [0.9, 0.999]
+    G_scheduler_restart_weights: 1
+  ]
+  opt_path: options/masked_denoising/extra_noise_progressive.json
+  is_train: True
+  merge_bn: False
+  merge_bn_startpoint: -1
+  find_unused_parameters: True
+  use_static_graph: False
+  num_gpu: 1
+  rank: 0
+  world_size: 1
+
+26-11-17 19:39:55.691 : Number of train images: 6,800, iters: 425
+26-11-17 19:39:55.694 : Training with learning rate: 0.0002 and dropout rate: 0.0
+26-11-17 19:39:55.917 : Total training iterations: 16,000 (425 per epoch)
+26-11-17 19:39:55.917 : Progressive masking: 90% -> 50% over 16,000 iterations
+26-11-17 19:40:38.194 : Current Step: 200, input mask ratio in this batch: 90-90%, attention mask ratio in the network: 90-90%
+26-11-17 19:40:38.362 : <epoch:  0, iter:     200, lr:2.000e-04, 0.211 s/iter> G_loss: 1.091e-01 
+26-11-17 19:41:11.737 : Current Step: 400, input mask ratio in this batch: 89-89%, attention mask ratio in the network: 89-89%
+26-11-17 19:41:11.906 : <epoch:  0, iter:     400, lr:2.000e-04, 0.168 s/iter> G_loss: 9.289e-02 
+26-11-17 19:41:45.286 : Current Step: 600, input mask ratio in this batch: 89-89%, attention mask ratio in the network: 88-88%
+26-11-17 19:41:45.459 : <epoch:  1, iter:     600, lr:2.000e-04, 0.168 s/iter> G_loss: 9.026e-02 
+26-11-17 19:42:18.877 : Current Step: 800, input mask ratio in this batch: 88-88%, attention mask ratio in the network: 88-88%
+26-11-17 19:42:19.044 : <epoch:  1, iter:     800, lr:2.000e-04, 0.168 s/iter> G_loss: 7.335e-02 
+26-11-17 19:42:52.397 : Current Step: 1000, input mask ratio in this batch: 88-88%, attention mask ratio in the network: 88-88%
+26-11-17 19:42:52.569 : <epoch:  2, iter:   1,000, lr:2.000e-04, 0.168 s/iter> G_loss: 7.656e-02 
+26-11-17 19:43:25.934 : Current Step: 1200, input mask ratio in this batch: 87-87%, attention mask ratio in the network: 87-87%
+26-11-17 19:43:26.100 : <epoch:  2, iter:   1,200, lr:2.000e-04, 0.168 s/iter> G_loss: 6.524e-02 
+26-11-17 19:43:59.488 : Current Step: 1400, input mask ratio in this batch: 87-87%, attention mask ratio in the network: 86-86%
+26-11-17 19:43:59.656 : <epoch:  3, iter:   1,400, lr:2.000e-04, 0.168 s/iter> G_loss: 5.230e-02 
+26-11-17 19:44:33.579 : Current Step: 1600, input mask ratio in this batch: 86-86%, attention mask ratio in the network: 86-86%
+26-11-17 19:44:33.746 : <epoch:  3, iter:   1,600, lr:2.000e-04, 0.170 s/iter> G_loss: 6.325e-02 
+26-11-17 19:45:07.264 : Current Step: 1800, input mask ratio in this batch: 86-86%, attention mask ratio in the network: 86-86%
+26-11-17 19:45:07.429 : <epoch:  4, iter:   1,800, lr:2.000e-04, 0.168 s/iter> G_loss: 5.665e-02 
+26-11-17 19:45:40.658 : Current Step: 2000, input mask ratio in this batch: 85-85%, attention mask ratio in the network: 85-85%
+26-11-17 19:45:40.823 : <epoch:  4, iter:   2,000, lr:2.000e-04, 0.167 s/iter> G_loss: 5.714e-02 
+26-11-17 19:46:14.003 : Current Step: 2200, input mask ratio in this batch: 85-85%, attention mask ratio in the network: 84-84%
+26-11-17 19:46:14.169 : <epoch:  5, iter:   2,200, lr:2.000e-04, 0.167 s/iter> G_loss: 5.590e-02 
+26-11-17 19:46:47.213 : Current Step: 2400, input mask ratio in this batch: 84-84%, attention mask ratio in the network: 84-84%
+26-11-17 19:46:47.378 : <epoch:  5, iter:   2,400, lr:2.000e-04, 0.166 s/iter> G_loss: 5.740e-02 
+26-11-17 19:47:20.482 : Current Step: 2600, input mask ratio in this batch: 84-84%, attention mask ratio in the network: 84-84%
+26-11-17 19:47:20.651 : <epoch:  6, iter:   2,600, lr:2.000e-04, 0.166 s/iter> G_loss: 5.717e-02 
+26-11-17 19:47:53.688 : Current Step: 2800, input mask ratio in this batch: 83-83%, attention mask ratio in the network: 83-83%
+26-11-17 19:47:53.853 : <epoch:  6, iter:   2,800, lr:2.000e-04, 0.166 s/iter> G_loss: 6.129e-02 
+26-11-17 19:48:26.917 : Current Step: 3000, input mask ratio in this batch: 83-83%, attention mask ratio in the network: 82-82%
+26-11-17 19:48:27.083 : <epoch:  7, iter:   3,000, lr:2.000e-04, 0.166 s/iter> G_loss: 4.596e-02 
+26-11-17 19:49:00.006 : Current Step: 3200, input mask ratio in this batch: 82-82%, attention mask ratio in the network: 82-82%
+26-11-17 19:49:00.170 : <epoch:  7, iter:   3,200, lr:2.000e-04, 0.165 s/iter> G_loss: 4.858e-02 
+26-11-17 19:49:32.845 : Current Step: 3400, input mask ratio in this batch: 82-82%, attention mask ratio in the network: 82-82%
+26-11-17 19:49:33.009 : <epoch:  7, iter:   3,400, lr:2.000e-04, 0.164 s/iter> G_loss: 4.805e-02 
+26-11-17 19:50:06.017 : Current Step: 3600, input mask ratio in this batch: 81-81%, attention mask ratio in the network: 81-81%
+26-11-17 19:50:06.180 : <epoch:  8, iter:   3,600, lr:2.000e-04, 0.166 s/iter> G_loss: 5.539e-02 
+26-11-17 19:50:38.872 : Current Step: 3800, input mask ratio in this batch: 81-81%, attention mask ratio in the network: 80-80%
+26-11-17 19:50:39.040 : <epoch:  8, iter:   3,800, lr:2.000e-04, 0.164 s/iter> G_loss: 5.358e-02 
+26-11-17 19:51:12.064 : Current Step: 4000, input mask ratio in this batch: 80-80%, attention mask ratio in the network: 80-80%
+26-11-17 19:51:12.231 : <epoch:  9, iter:   4,000, lr:2.000e-04, 0.166 s/iter> G_loss: 4.246e-02 
+26-11-17 19:51:22.554 : ---1-->                1.png | PSNR: 20.92 dB; SSIM: 0.6647; PSNR_Y: 25.62 dB; SSIM_Y: 0.7962; LPIPS: 0.3287
+26-11-17 19:51:23.099 : ---2-->               10.png | PSNR: 21.70 dB; SSIM: 0.6608; PSNR_Y: 28.13 dB; SSIM_Y: 0.8595; LPIPS: 0.2502
+26-11-17 19:51:23.656 : ---3-->               11.png | PSNR: 21.37 dB; SSIM: 0.6473; PSNR_Y: 30.74 dB; SSIM_Y: 0.8777; LPIPS: 0.2724
+26-11-17 19:51:24.194 : ---4-->               12.png | PSNR: 23.55 dB; SSIM: 0.6781; PSNR_Y: 29.74 dB; SSIM_Y: 0.8095; LPIPS: 0.4360
+26-11-17 19:51:24.752 : ---5-->               13.png | PSNR: 26.00 dB; SSIM: 0.6684; PSNR_Y: 31.38 dB; SSIM_Y: 0.7566; LPIPS: 0.5360
+26-11-17 19:51:25.293 : ---6-->               14.png | PSNR: 23.01 dB; SSIM: 0.7141; PSNR_Y: 29.20 dB; SSIM_Y: 0.8692; LPIPS: 0.2714
+26-11-17 19:51:25.857 : ---7-->               15.png | PSNR: 21.13 dB; SSIM: 0.6080; PSNR_Y: 31.37 dB; SSIM_Y: 0.8945; LPIPS: 0.2760
+26-11-17 19:51:26.389 : ---8-->               16.png | PSNR: 22.38 dB; SSIM: 0.6903; PSNR_Y: 28.62 dB; SSIM_Y: 0.8258; LPIPS: 0.2827
+26-11-17 19:51:26.982 : ---9-->               17.png | PSNR: 21.92 dB; SSIM: 0.6148; PSNR_Y: 29.24 dB; SSIM_Y: 0.8174; LPIPS: 0.1951
+26-11-17 19:51:27.521 : --10-->               18.png | PSNR: 22.95 dB; SSIM: 0.7475; PSNR_Y: 26.64 dB; SSIM_Y: 0.8265; LPIPS: 0.2917
+26-11-17 19:51:28.070 : --11-->                2.png | PSNR: 21.47 dB; SSIM: 0.6542; PSNR_Y: 26.46 dB; SSIM_Y: 0.8413; LPIPS: 0.2924
+26-11-17 19:51:28.625 : --12-->                3.png | PSNR: 23.29 dB; SSIM: 0.7286; PSNR_Y: 25.81 dB; SSIM_Y: 0.7964; LPIPS: 0.3761
+26-11-17 19:51:29.167 : --13-->                4.png | PSNR: 23.33 dB; SSIM: 0.8177; PSNR_Y: 28.07 dB; SSIM_Y: 0.8579; LPIPS: 0.3224
+26-11-17 19:51:29.688 : --14-->                5.png | PSNR: 24.03 dB; SSIM: 0.7349; PSNR_Y: 28.54 dB; SSIM_Y: 0.8325; LPIPS: 0.3043
+26-11-17 19:51:30.230 : --15-->                6.png | PSNR: 25.45 dB; SSIM: 0.7631; PSNR_Y: 30.37 dB; SSIM_Y: 0.8732; LPIPS: 0.2113
+26-11-17 19:51:30.761 : --16-->                7.png | PSNR: 24.84 dB; SSIM: 0.7043; PSNR_Y: 29.46 dB; SSIM_Y: 0.7997; LPIPS: 0.4316
+26-11-17 19:51:31.319 : --17-->                8.png | PSNR: 25.83 dB; SSIM: 0.6988; PSNR_Y: 29.79 dB; SSIM_Y: 0.8955; LPIPS: 0.2595
+26-11-17 19:51:31.856 : --18-->                9.png | PSNR: 23.70 dB; SSIM: 0.7278; PSNR_Y: 29.39 dB; SSIM_Y: 0.8476; LPIPS: 0.3278
+26-11-17 19:51:32.341 : <epoch:  9, iter:   4,000, Average: PSNR: 23.16 dB; SSIM: 0.6957; PSNR_Y: 28.81 dB; SSIM_Y: 0.8376; LPIPS: 0.3148>
+26-11-17 19:51:32.341 : --- Best PSNRY --->   iter:   4,000, Average: PSNR_Y: 28.81 dB
+
+26-11-17 19:52:05.940 : Current Step: 4200, input mask ratio in this batch: 80-80%, attention mask ratio in the network: 80-80%
+26-11-17 19:52:06.108 : <epoch:  9, iter:   4,200, lr:2.000e-04, 0.269 s/iter> G_loss: 4.225e-02 
+26-11-17 19:52:39.586 : Current Step: 4400, input mask ratio in this batch: 79-79%, attention mask ratio in the network: 79-79%
+26-11-17 19:52:39.753 : <epoch: 10, iter:   4,400, lr:2.000e-04, 0.168 s/iter> G_loss: 4.866e-02 
+26-11-17 19:53:13.163 : Current Step: 4600, input mask ratio in this batch: 79-79%, attention mask ratio in the network: 78-78%
+26-11-17 19:53:13.330 : <epoch: 10, iter:   4,600, lr:2.000e-04, 0.168 s/iter> G_loss: 4.568e-02 
+26-11-17 19:53:46.938 : Current Step: 4800, input mask ratio in this batch: 78-78%, attention mask ratio in the network: 78-78%
+26-11-17 19:53:47.105 : <epoch: 11, iter:   4,800, lr:2.000e-04, 0.169 s/iter> G_loss: 4.123e-02 
+26-11-17 19:54:20.680 : Current Step: 5000, input mask ratio in this batch: 78-78%, attention mask ratio in the network: 78-78%
+26-11-17 19:54:20.847 : <epoch: 11, iter:   5,000, lr:2.000e-04, 0.169 s/iter> G_loss: 4.647e-02 
+26-11-17 19:54:54.524 : Current Step: 5200, input mask ratio in this batch: 77-77%, attention mask ratio in the network: 77-77%
+26-11-17 19:54:54.694 : <epoch: 12, iter:   5,200, lr:2.000e-04, 0.169 s/iter> G_loss: 4.285e-02 
+26-11-17 19:55:28.778 : Current Step: 5400, input mask ratio in this batch: 77-77%, attention mask ratio in the network: 76-76%
+26-11-17 19:55:28.949 : <epoch: 12, iter:   5,400, lr:2.000e-04, 0.171 s/iter> G_loss: 4.843e-02 
+26-11-17 19:56:02.420 : Current Step: 5600, input mask ratio in this batch: 76-76%, attention mask ratio in the network: 76-76%
+26-11-17 19:56:02.587 : <epoch: 13, iter:   5,600, lr:2.000e-04, 0.168 s/iter> G_loss: 4.301e-02 
+26-11-17 19:56:36.070 : Current Step: 5800, input mask ratio in this batch: 76-76%, attention mask ratio in the network: 76-76%
+26-11-17 19:56:36.243 : <epoch: 13, iter:   5,800, lr:2.000e-04, 0.168 s/iter> G_loss: 5.821e-02 
+26-11-17 19:57:09.805 : Current Step: 6000, input mask ratio in this batch: 75-75%, attention mask ratio in the network: 75-75%
+26-11-17 19:57:09.973 : <epoch: 14, iter:   6,000, lr:2.000e-04, 0.169 s/iter> G_loss: 5.164e-02 
+26-11-17 19:57:43.602 : Current Step: 6200, input mask ratio in this batch: 75-75%, attention mask ratio in the network: 74-74%
+26-11-17 19:57:43.770 : <epoch: 14, iter:   6,200, lr:2.000e-04, 0.169 s/iter> G_loss: 3.678e-02 
+26-11-17 19:58:17.253 : Current Step: 6400, input mask ratio in this batch: 74-74%, attention mask ratio in the network: 74-74%
+26-11-17 19:58:17.422 : <epoch: 15, iter:   6,400, lr:2.000e-04, 0.168 s/iter> G_loss: 4.030e-02 
+26-11-17 19:58:50.912 : Current Step: 6600, input mask ratio in this batch: 74-74%, attention mask ratio in the network: 74-74%
+26-11-17 19:58:51.077 : <epoch: 15, iter:   6,600, lr:2.000e-04, 0.168 s/iter> G_loss: 4.211e-02 
+26-11-17 19:59:24.503 : Current Step: 6800, input mask ratio in this batch: 73-73%, attention mask ratio in the network: 73-73%
+26-11-17 19:59:24.676 : <epoch: 15, iter:   6,800, lr:2.000e-04, 0.168 s/iter> G_loss: 5.032e-02 
+26-11-17 19:59:58.148 : Current Step: 7000, input mask ratio in this batch: 73-73%, attention mask ratio in the network: 72-72%
+26-11-17 19:59:58.316 : <epoch: 16, iter:   7,000, lr:2.000e-04, 0.168 s/iter> G_loss: 4.157e-02 
+26-11-17 20:00:31.788 : Current Step: 7200, input mask ratio in this batch: 72-72%, attention mask ratio in the network: 72-72%
+26-11-17 20:00:31.959 : <epoch: 16, iter:   7,200, lr:2.000e-04, 0.168 s/iter> G_loss: 3.746e-02 
+26-11-17 20:01:05.543 : Current Step: 7400, input mask ratio in this batch: 72-72%, attention mask ratio in the network: 72-72%
+26-11-17 20:01:05.710 : <epoch: 17, iter:   7,400, lr:2.000e-04, 0.169 s/iter> G_loss: 4.308e-02 
+26-11-17 20:01:39.278 : Current Step: 7600, input mask ratio in this batch: 71-71%, attention mask ratio in the network: 71-71%
+26-11-17 20:01:39.445 : <epoch: 17, iter:   7,600, lr:2.000e-04, 0.169 s/iter> G_loss: 4.017e-02 
+26-11-17 20:02:13.026 : Current Step: 7800, input mask ratio in this batch: 71-71%, attention mask ratio in the network: 70-70%
+26-11-17 20:02:13.192 : <epoch: 18, iter:   7,800, lr:2.000e-04, 0.169 s/iter> G_loss: 3.729e-02 
+26-11-17 20:02:46.618 : Current Step: 8000, input mask ratio in this batch: 70-70%, attention mask ratio in the network: 70-70%
+26-11-17 20:02:46.790 : <epoch: 18, iter:   8,000, lr:5.000e-05, 0.168 s/iter> G_loss: 4.219e-02 
+26-11-17 20:02:50.089 : ---1-->                1.png | PSNR: 23.30 dB; SSIM: 0.7322; PSNR_Y: 27.68 dB; SSIM_Y: 0.8511; LPIPS: 0.1622
+26-11-17 20:02:50.647 : ---2-->               10.png | PSNR: 25.78 dB; SSIM: 0.7647; PSNR_Y: 32.57 dB; SSIM_Y: 0.8882; LPIPS: 0.1853
+26-11-17 20:02:51.236 : ---3-->               11.png | PSNR: 25.29 dB; SSIM: 0.7342; PSNR_Y: 33.75 dB; SSIM_Y: 0.8969; LPIPS: 0.1814
+26-11-17 20:02:51.788 : ---4-->               12.png | PSNR: 27.03 dB; SSIM: 0.7272; PSNR_Y: 31.71 dB; SSIM_Y: 0.8258; LPIPS: 0.2920
+26-11-17 20:02:52.327 : ---5-->               13.png | PSNR: 29.50 dB; SSIM: 0.6842; PSNR_Y: 33.04 dB; SSIM_Y: 0.7701; LPIPS: 0.3927
+26-11-17 20:02:52.871 : ---6-->               14.png | PSNR: 26.19 dB; SSIM: 0.7398; PSNR_Y: 31.22 dB; SSIM_Y: 0.8622; LPIPS: 0.1950
+26-11-17 20:02:53.423 : ---7-->               15.png | PSNR: 24.90 dB; SSIM: 0.6974; PSNR_Y: 34.61 dB; SSIM_Y: 0.8999; LPIPS: 0.1724
+26-11-17 20:02:53.996 : ---8-->               16.png | PSNR: 25.52 dB; SSIM: 0.7539; PSNR_Y: 29.40 dB; SSIM_Y: 0.8589; LPIPS: 0.1472
+26-11-17 20:02:54.554 : ---9-->               17.png | PSNR: 23.62 dB; SSIM: 0.7245; PSNR_Y: 29.41 dB; SSIM_Y: 0.8536; LPIPS: 0.1489
+26-11-17 20:02:55.087 : --10-->               18.png | PSNR: 26.11 dB; SSIM: 0.8092; PSNR_Y: 31.22 dB; SSIM_Y: 0.8677; LPIPS: 0.1455
+26-11-17 20:02:55.635 : --11-->                2.png | PSNR: 24.16 dB; SSIM: 0.7671; PSNR_Y: 27.93 dB; SSIM_Y: 0.8792; LPIPS: 0.1586
+26-11-17 20:02:56.176 : --12-->                3.png | PSNR: 26.37 dB; SSIM: 0.7967; PSNR_Y: 29.23 dB; SSIM_Y: 0.8581; LPIPS: 0.1681
+26-11-17 20:02:56.708 : --13-->                4.png | PSNR: 26.49 dB; SSIM: 0.8200; PSNR_Y: 30.22 dB; SSIM_Y: 0.8620; LPIPS: 0.2306
+26-11-17 20:02:57.246 : --14-->                5.png | PSNR: 26.56 dB; SSIM: 0.7545; PSNR_Y: 30.99 dB; SSIM_Y: 0.8476; LPIPS: 0.2269
+26-11-17 20:02:57.795 : --15-->                6.png | PSNR: 28.18 dB; SSIM: 0.7776; PSNR_Y: 32.89 dB; SSIM_Y: 0.8718; LPIPS: 0.2150
+26-11-17 20:02:58.334 : --16-->                7.png | PSNR: 27.47 dB; SSIM: 0.7761; PSNR_Y: 31.29 dB; SSIM_Y: 0.8540; LPIPS: 0.2129
+26-11-17 20:02:58.872 : --17-->                8.png | PSNR: 29.49 dB; SSIM: 0.7610; PSNR_Y: 32.73 dB; SSIM_Y: 0.9309; LPIPS: 0.1291
+26-11-17 20:02:59.421 : --18-->                9.png | PSNR: 26.57 dB; SSIM: 0.7386; PSNR_Y: 31.65 dB; SSIM_Y: 0.8334; LPIPS: 0.2294
+26-11-17 20:02:59.894 : <epoch: 18, iter:   8,000, Average: PSNR: 26.25 dB; SSIM: 0.7533; PSNR_Y: 31.20 dB; SSIM_Y: 0.8617; LPIPS: 0.1996>
+26-11-17 20:02:59.894 : --- Best PSNRY --->   iter:   8,000, Average: PSNR_Y: 31.20 dB
+
+26-11-17 20:03:33.448 : Current Step: 8200, input mask ratio in this batch: 70-70%, attention mask ratio in the network: 70-70%
+26-11-17 20:03:33.615 : <epoch: 19, iter:   8,200, lr:1.000e-04, 0.234 s/iter> G_loss: 2.845e-02 
+26-11-17 20:04:07.146 : Current Step: 8400, input mask ratio in this batch: 69-69%, attention mask ratio in the network: 69-69%
+26-11-17 20:04:07.317 : <epoch: 19, iter:   8,400, lr:1.000e-04, 0.169 s/iter> G_loss: 3.761e-02 
+26-11-17 20:04:41.035 : Current Step: 8600, input mask ratio in this batch: 69-69%, attention mask ratio in the network: 68-68%
+26-11-17 20:04:41.200 : <epoch: 20, iter:   8,600, lr:1.000e-04, 0.169 s/iter> G_loss: 3.999e-02 
+26-11-17 20:05:14.779 : Current Step: 8800, input mask ratio in this batch: 68-68%, attention mask ratio in the network: 68-68%
+26-11-17 20:05:14.946 : <epoch: 20, iter:   8,800, lr:1.000e-04, 0.169 s/iter> G_loss: 3.636e-02 
+26-11-17 20:05:48.509 : Current Step: 9000, input mask ratio in this batch: 68-68%, attention mask ratio in the network: 68-68%
+26-11-17 20:05:48.676 : <epoch: 21, iter:   9,000, lr:1.000e-04, 0.169 s/iter> G_loss: 3.580e-02 
+26-11-17 20:06:22.037 : Current Step: 9200, input mask ratio in this batch: 67-67%, attention mask ratio in the network: 67-67%
+26-11-17 20:06:22.203 : <epoch: 21, iter:   9,200, lr:1.000e-04, 0.168 s/iter> G_loss: 3.815e-02 
+26-11-17 20:06:55.603 : Current Step: 9400, input mask ratio in this batch: 67-67%, attention mask ratio in the network: 66-66%
+26-11-17 20:06:55.770 : <epoch: 22, iter:   9,400, lr:1.000e-04, 0.168 s/iter> G_loss: 3.707e-02 
+26-11-17 20:07:29.137 : Current Step: 9600, input mask ratio in this batch: 66-66%, attention mask ratio in the network: 66-66%
+26-11-17 20:07:29.304 : <epoch: 22, iter:   9,600, lr:1.000e-04, 0.168 s/iter> G_loss: 4.196e-02 
+26-11-17 20:08:02.755 : Current Step: 9800, input mask ratio in this batch: 66-66%, attention mask ratio in the network: 66-66%
+26-11-17 20:08:02.921 : <epoch: 23, iter:   9,800, lr:1.000e-04, 0.168 s/iter> G_loss: 4.024e-02 
+26-11-17 20:08:36.221 : Current Step: 10000, input mask ratio in this batch: 65-65%, attention mask ratio in the network: 65-65%
+26-11-17 20:08:36.389 : <epoch: 23, iter:  10,000, lr:1.000e-04, 0.167 s/iter> G_loss: 3.253e-02 
+26-11-17 20:09:09.843 : Current Step: 10200, input mask ratio in this batch: 65-65%, attention mask ratio in the network: 64-64%
+26-11-17 20:09:10.010 : <epoch: 23, iter:  10,200, lr:1.000e-04, 0.168 s/iter> G_loss: 3.640e-02 
+26-11-17 20:09:43.358 : Current Step: 10400, input mask ratio in this batch: 64-64%, attention mask ratio in the network: 64-64%
+26-11-17 20:09:43.527 : <epoch: 24, iter:  10,400, lr:1.000e-04, 0.168 s/iter> G_loss: 3.693e-02 
+26-11-17 20:10:16.865 : Current Step: 10600, input mask ratio in this batch: 64-64%, attention mask ratio in the network: 64-64%
+26-11-17 20:10:17.031 : <epoch: 24, iter:  10,600, lr:1.000e-04, 0.168 s/iter> G_loss: 3.289e-02 
+26-11-17 20:10:50.360 : Current Step: 10800, input mask ratio in this batch: 63-63%, attention mask ratio in the network: 63-63%
+26-11-17 20:10:50.533 : <epoch: 25, iter:  10,800, lr:1.000e-04, 0.168 s/iter> G_loss: 3.596e-02 
+26-11-17 20:11:23.816 : Current Step: 11000, input mask ratio in this batch: 63-63%, attention mask ratio in the network: 62-62%
+26-11-17 20:11:23.982 : <epoch: 25, iter:  11,000, lr:1.000e-04, 0.167 s/iter> G_loss: 3.354e-02 
+26-11-17 20:11:57.357 : Current Step: 11200, input mask ratio in this batch: 62-62%, attention mask ratio in the network: 62-62%
+26-11-17 20:11:57.523 : <epoch: 26, iter:  11,200, lr:1.000e-04, 0.168 s/iter> G_loss: 3.785e-02 
+26-11-17 20:12:30.884 : Current Step: 11400, input mask ratio in this batch: 62-62%, attention mask ratio in the network: 62-62%
+26-11-17 20:12:31.052 : <epoch: 26, iter:  11,400, lr:1.000e-04, 0.168 s/iter> G_loss: 3.958e-02 
+26-11-17 20:13:04.454 : Current Step: 11600, input mask ratio in this batch: 61-61%, attention mask ratio in the network: 61-61%
+26-11-17 20:13:04.621 : <epoch: 27, iter:  11,600, lr:1.000e-04, 0.168 s/iter> G_loss: 3.437e-02 
+26-11-17 20:13:37.987 : Current Step: 11800, input mask ratio in this batch: 61-61%, attention mask ratio in the network: 60-60%
+26-11-17 20:13:38.155 : <epoch: 27, iter:  11,800, lr:1.000e-04, 0.168 s/iter> G_loss: 3.666e-02 
+26-11-17 20:14:11.657 : Current Step: 12000, input mask ratio in this batch: 60-60%, attention mask ratio in the network: 60-60%
+26-11-17 20:14:11.823 : <epoch: 28, iter:  12,000, lr:2.500e-05, 0.168 s/iter> G_loss: 3.447e-02 
+26-11-17 20:14:15.030 : ---1-->                1.png | PSNR: 24.04 dB; SSIM: 0.7316; PSNR_Y: 28.60 dB; SSIM_Y: 0.8603; LPIPS: 0.1426
+26-11-17 20:14:15.584 : ---2-->               10.png | PSNR: 26.47 dB; SSIM: 0.7313; PSNR_Y: 32.76 dB; SSIM_Y: 0.8983; LPIPS: 0.1712
+26-11-17 20:14:16.120 : ---3-->               11.png | PSNR: 25.82 dB; SSIM: 0.6508; PSNR_Y: 33.50 dB; SSIM_Y: 0.9021; LPIPS: 0.1648
+26-11-17 20:14:16.684 : ---4-->               12.png | PSNR: 27.69 dB; SSIM: 0.7235; PSNR_Y: 31.95 dB; SSIM_Y: 0.8369; LPIPS: 0.2595
+26-11-17 20:14:17.234 : ---5-->               13.png | PSNR: 29.70 dB; SSIM: 0.6947; PSNR_Y: 33.09 dB; SSIM_Y: 0.7799; LPIPS: 0.3593
+26-11-17 20:14:17.793 : ---6-->               14.png | PSNR: 27.48 dB; SSIM: 0.7287; PSNR_Y: 32.69 dB; SSIM_Y: 0.8670; LPIPS: 0.1754
+26-11-17 20:14:18.346 : ---7-->               15.png | PSNR: 26.10 dB; SSIM: 0.6353; PSNR_Y: 34.02 dB; SSIM_Y: 0.9017; LPIPS: 0.1617
+26-11-17 20:14:18.903 : ---8-->               16.png | PSNR: 24.41 dB; SSIM: 0.7090; PSNR_Y: 29.52 dB; SSIM_Y: 0.8664; LPIPS: 0.1510
+26-11-17 20:14:19.441 : ---9-->               17.png | PSNR: 24.32 dB; SSIM: 0.7024; PSNR_Y: 29.86 dB; SSIM_Y: 0.8649; LPIPS: 0.1466
+26-11-17 20:14:20.003 : --10-->               18.png | PSNR: 26.32 dB; SSIM: 0.7975; PSNR_Y: 31.19 dB; SSIM_Y: 0.8680; LPIPS: 0.1504
+26-11-17 20:14:20.535 : --11-->                2.png | PSNR: 26.02 dB; SSIM: 0.7467; PSNR_Y: 29.75 dB; SSIM_Y: 0.8823; LPIPS: 0.1556
+26-11-17 20:14:21.091 : --12-->                3.png | PSNR: 27.09 dB; SSIM: 0.7935; PSNR_Y: 30.33 dB; SSIM_Y: 0.8635; LPIPS: 0.1516
+26-11-17 20:14:21.633 : --13-->                4.png | PSNR: 27.74 dB; SSIM: 0.7862; PSNR_Y: 31.17 dB; SSIM_Y: 0.8304; LPIPS: 0.2672
+26-11-17 20:14:22.184 : --14-->                5.png | PSNR: 27.05 dB; SSIM: 0.7486; PSNR_Y: 31.41 dB; SSIM_Y: 0.8383; LPIPS: 0.2428
+26-11-17 20:14:22.737 : --15-->                6.png | PSNR: 28.17 dB; SSIM: 0.7733; PSNR_Y: 32.81 dB; SSIM_Y: 0.8646; LPIPS: 0.2306
+26-11-17 20:14:23.289 : --16-->                7.png | PSNR: 28.71 dB; SSIM: 0.7954; PSNR_Y: 31.93 dB; SSIM_Y: 0.8606; LPIPS: 0.1910
+26-11-17 20:14:23.843 : --17-->                8.png | PSNR: 31.17 dB; SSIM: 0.8414; PSNR_Y: 34.41 dB; SSIM_Y: 0.9402; LPIPS: 0.1188
+26-11-17 20:14:24.409 : --18-->                9.png | PSNR: 27.09 dB; SSIM: 0.6927; PSNR_Y: 32.14 dB; SSIM_Y: 0.8322; LPIPS: 0.2326
+26-11-17 20:14:24.883 : <epoch: 28, iter:  12,000, Average: PSNR: 26.97 dB; SSIM: 0.7379; PSNR_Y: 31.73 dB; SSIM_Y: 0.8643; LPIPS: 0.1929>
+26-11-17 20:14:24.883 : --- Best PSNRY --->   iter:  12,000, Average: PSNR_Y: 31.73 dB
+
+26-11-17 20:14:58.223 : Current Step: 12200, input mask ratio in this batch: 60-60%, attention mask ratio in the network: 60-60%
+26-11-17 20:14:58.390 : <epoch: 28, iter:  12,200, lr:5.000e-05, 0.233 s/iter> G_loss: 3.531e-02 
+26-11-17 20:15:31.813 : Current Step: 12400, input mask ratio in this batch: 59-59%, attention mask ratio in the network: 59-59%
+26-11-17 20:15:31.985 : <epoch: 29, iter:  12,400, lr:5.000e-05, 0.168 s/iter> G_loss: 3.407e-02 
+26-11-17 20:16:05.221 : Current Step: 12600, input mask ratio in this batch: 59-59%, attention mask ratio in the network: 58-58%
+26-11-17 20:16:05.385 : <epoch: 29, iter:  12,600, lr:5.000e-05, 0.167 s/iter> G_loss: 3.310e-02 
+26-11-17 20:16:38.830 : Current Step: 12800, input mask ratio in this batch: 58-58%, attention mask ratio in the network: 58-58%
+26-11-17 20:16:39.000 : <epoch: 30, iter:  12,800, lr:5.000e-05, 0.168 s/iter> G_loss: 2.958e-02 
+26-11-17 20:17:12.293 : Current Step: 13000, input mask ratio in this batch: 58-58%, attention mask ratio in the network: 58-58%
+26-11-17 20:17:12.461 : <epoch: 30, iter:  13,000, lr:5.000e-05, 0.167 s/iter> G_loss: 3.731e-02 
+26-11-17 20:17:45.813 : Current Step: 13200, input mask ratio in this batch: 57-57%, attention mask ratio in the network: 57-57%
+26-11-17 20:17:45.980 : <epoch: 31, iter:  13,200, lr:5.000e-05, 0.168 s/iter> G_loss: 3.124e-02 
+26-11-17 20:18:19.361 : Current Step: 13400, input mask ratio in this batch: 57-57%, attention mask ratio in the network: 56-56%
+26-11-17 20:18:19.529 : <epoch: 31, iter:  13,400, lr:5.000e-05, 0.168 s/iter> G_loss: 3.408e-02 
+26-11-17 20:18:52.950 : Current Step: 13600, input mask ratio in this batch: 56-56%, attention mask ratio in the network: 56-56%
+26-11-17 20:18:53.114 : <epoch: 31, iter:  13,600, lr:5.000e-05, 0.168 s/iter> G_loss: 2.447e-02 
+26-11-17 20:19:26.434 : Current Step: 13800, input mask ratio in this batch: 56-56%, attention mask ratio in the network: 56-56%
+26-11-17 20:19:26.601 : <epoch: 32, iter:  13,800, lr:5.000e-05, 0.167 s/iter> G_loss: 3.052e-02 
+26-11-17 20:20:00.004 : Current Step: 14000, input mask ratio in this batch: 55-55%, attention mask ratio in the network: 55-55%
+26-11-17 20:20:00.173 : <epoch: 32, iter:  14,000, lr:5.000e-05, 0.168 s/iter> G_loss: 3.409e-02 
+26-11-17 20:20:33.671 : Current Step: 14200, input mask ratio in this batch: 55-55%, attention mask ratio in the network: 54-54%
+26-11-17 20:20:33.837 : <epoch: 33, iter:  14,200, lr:5.000e-05, 0.168 s/iter> G_loss: 3.468e-02 
+26-11-17 20:21:07.238 : Current Step: 14400, input mask ratio in this batch: 54-54%, attention mask ratio in the network: 54-54%
+26-11-17 20:21:07.405 : <epoch: 33, iter:  14,400, lr:1.250e-05, 0.168 s/iter> G_loss: 3.022e-02 
+26-11-17 20:21:40.869 : Current Step: 14600, input mask ratio in this batch: 54-54%, attention mask ratio in the network: 54-54%
+26-11-17 20:21:41.038 : <epoch: 34, iter:  14,600, lr:2.500e-05, 0.168 s/iter> G_loss: 3.426e-02 
+26-11-17 20:22:14.436 : Current Step: 14800, input mask ratio in this batch: 53-53%, attention mask ratio in the network: 53-53%
+26-11-17 20:22:14.602 : <epoch: 34, iter:  14,800, lr:2.500e-05, 0.168 s/iter> G_loss: 2.863e-02 
+26-11-17 20:22:48.033 : Current Step: 15000, input mask ratio in this batch: 53-53%, attention mask ratio in the network: 52-52%
+26-11-17 20:22:48.207 : <epoch: 35, iter:  15,000, lr:2.500e-05, 0.168 s/iter> G_loss: 3.036e-02 
+26-11-17 20:23:21.553 : Current Step: 15200, input mask ratio in this batch: 52-52%, attention mask ratio in the network: 52-52%
+26-11-17 20:23:21.721 : <epoch: 35, iter:  15,200, lr:2.500e-05, 0.168 s/iter> G_loss: 3.644e-02 
+26-11-17 20:23:55.276 : Current Step: 15400, input mask ratio in this batch: 52-52%, attention mask ratio in the network: 52-52%
+26-11-17 20:23:55.444 : <epoch: 36, iter:  15,400, lr:2.500e-05, 0.169 s/iter> G_loss: 3.002e-02 
+26-11-17 20:24:29.349 : Current Step: 15600, input mask ratio in this batch: 51-51%, attention mask ratio in the network: 51-51%
+26-11-17 20:24:29.519 : <epoch: 36, iter:  15,600, lr:2.500e-05, 0.170 s/iter> G_loss: 2.982e-02 
+26-11-17 20:25:02.940 : Current Step: 15800, input mask ratio in this batch: 51-51%, attention mask ratio in the network: 50-50%
+26-11-17 20:25:03.108 : <epoch: 37, iter:  15,800, lr:2.500e-05, 0.168 s/iter> G_loss: 2.960e-02 
+26-11-17 20:25:36.500 : Current Step: 16000, input mask ratio in this batch: 50-50%, attention mask ratio in the network: 50-50%
+26-11-17 20:25:36.670 : <epoch: 37, iter:  16,000, lr:2.500e-05, 0.168 s/iter> G_loss: 3.282e-02 
+26-11-17 20:25:36.670 : Saving the model at step 16000.
+26-11-17 20:25:40.041 : ---1-->                1.png | PSNR: 24.43 dB; SSIM: 0.7384; PSNR_Y: 28.83 dB; SSIM_Y: 0.8658; LPIPS: 0.1332
+26-11-17 20:25:40.593 : ---2-->               10.png | PSNR: 28.52 dB; SSIM: 0.7304; PSNR_Y: 32.77 dB; SSIM_Y: 0.9074; LPIPS: 0.1524
+26-11-17 20:25:41.159 : ---3-->               11.png | PSNR: 28.58 dB; SSIM: 0.6513; PSNR_Y: 33.83 dB; SSIM_Y: 0.9078; LPIPS: 0.1468
+26-11-17 20:25:41.726 : ---4-->               12.png | PSNR: 29.54 dB; SSIM: 0.7326; PSNR_Y: 32.48 dB; SSIM_Y: 0.8533; LPIPS: 0.2254
+26-11-17 20:25:42.287 : ---5-->               13.png | PSNR: 30.97 dB; SSIM: 0.7226; PSNR_Y: 33.94 dB; SSIM_Y: 0.8070; LPIPS: 0.3199
+26-11-17 20:25:42.838 : ---6-->               14.png | PSNR: 29.46 dB; SSIM: 0.7385; PSNR_Y: 33.48 dB; SSIM_Y: 0.8842; LPIPS: 0.1493
+26-11-17 20:25:43.391 : ---7-->               15.png | PSNR: 28.99 dB; SSIM: 0.6297; PSNR_Y: 33.91 dB; SSIM_Y: 0.9087; LPIPS: 0.1356
+26-11-17 20:25:43.953 : ---8-->               16.png | PSNR: 25.41 dB; SSIM: 0.7127; PSNR_Y: 30.98 dB; SSIM_Y: 0.8708; LPIPS: 0.1344
+26-11-17 20:25:44.511 : ---9-->               17.png | PSNR: 25.64 dB; SSIM: 0.7040; PSNR_Y: 30.88 dB; SSIM_Y: 0.8740; LPIPS: 0.1404
+26-11-17 20:25:45.124 : --10-->               18.png | PSNR: 27.96 dB; SSIM: 0.8107; PSNR_Y: 31.57 dB; SSIM_Y: 0.8743; LPIPS: 0.1361
+26-11-17 20:25:45.679 : --11-->                2.png | PSNR: 26.81 dB; SSIM: 0.7489; PSNR_Y: 29.99 dB; SSIM_Y: 0.8886; LPIPS: 0.1435
+26-11-17 20:25:46.243 : --12-->                3.png | PSNR: 27.81 dB; SSIM: 0.8213; PSNR_Y: 30.92 dB; SSIM_Y: 0.8845; LPIPS: 0.1251
+26-11-17 20:25:46.804 : --13-->                4.png | PSNR: 28.09 dB; SSIM: 0.8142; PSNR_Y: 31.01 dB; SSIM_Y: 0.8559; LPIPS: 0.2464
+26-11-17 20:25:47.376 : --14-->                5.png | PSNR: 27.58 dB; SSIM: 0.7667; PSNR_Y: 31.83 dB; SSIM_Y: 0.8552; LPIPS: 0.2147
+26-11-17 20:25:47.937 : --15-->                6.png | PSNR: 28.59 dB; SSIM: 0.7774; PSNR_Y: 33.05 dB; SSIM_Y: 0.8716; LPIPS: 0.2171
+26-11-17 20:25:48.486 : --16-->                7.png | PSNR: 29.73 dB; SSIM: 0.8113; PSNR_Y: 31.89 dB; SSIM_Y: 0.8736; LPIPS: 0.1649
+26-11-17 20:25:49.059 : --17-->                8.png | PSNR: 31.80 dB; SSIM: 0.8656; PSNR_Y: 34.73 dB; SSIM_Y: 0.9450; LPIPS: 0.1078
+26-11-17 20:25:49.608 : --18-->                9.png | PSNR: 28.70 dB; SSIM: 0.7186; PSNR_Y: 32.78 dB; SSIM_Y: 0.8577; LPIPS: 0.1963
+26-11-17 20:25:50.108 : <epoch: 37, iter:  16,000, Average: PSNR: 28.26 dB; SSIM: 0.7497; PSNR_Y: 32.16 dB; SSIM_Y: 0.8770; LPIPS: 0.1716>
+26-11-17 20:25:50.108 : --- Best PSNRY --->   iter:  16,000, Average: PSNR_Y: 32.16 dB
+
+26-11-17 20:25:50.108 : Training completed: 16,000 iterations in 45.9 min. Saving the final model.
+26-11-17 20:25:50.139 : Final model saved to masked_denoising\extra_noise_progressive\models\final_model.pth
+26-11-17 20:25:50.185 : Final optimizer saved to masked_denoising\extra_noise_progressive\models\final_optimizerG.pth
