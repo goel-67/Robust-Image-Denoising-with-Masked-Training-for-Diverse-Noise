@@ -45,12 +45,17 @@ def main():
     parser.add_argument('--opt', type=str, help='Path to option JSON file.')
     parser.add_argument('--name', type=str, default="test", help='Name for the test run.')
     parser.add_argument('--seed', type=int, default=0, help='Seed for the random attention mask, set before each image.')
+    parser.add_argument('--attn_mask_ratio', type=int, default=None,
+                        help='Override the attention-mask ratio in percent from the options file; 0 turns the mask off.')
     args = parser.parse_args()
 
     # Parse options from JSON file
     opt = option.parse(args.opt, is_train=False)
     global opt_net
     opt_net = opt['netG']
+    if args.attn_mask_ratio is not None:
+        opt_net['use_mask'] = args.attn_mask_ratio > 0
+        opt_net['mask_ratio1'] = opt_net['mask_ratio2'] = args.attn_mask_ratio
 
     device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
     random.seed(args.seed)
@@ -156,6 +161,7 @@ def main():
         metrics = {
             'model_path': args.model_path, 'opt': args.opt, 'folder_lq': args.folder_lq, 'folder_gt': args.folder_gt,
             'seed': args.seed, 'device': str(device), 'num_images': len(test_results['psnr']),
+            'attn_mask': opt_net['use_mask'], 'attn_mask_ratio': [opt_net['mask_ratio1'], opt_net['mask_ratio2']],
             'average': {k: sum(v) / len(v) for k, v in test_results.items() if v},
             'per_image': {n: {k: v[i] for k, v in test_results.items() if v} for i, n in enumerate(names)},
         }
