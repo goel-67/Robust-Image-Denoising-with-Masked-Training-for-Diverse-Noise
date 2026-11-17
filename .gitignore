@@ -11,3 +11,9 @@ __pycache__/
 # Virtual environments
 .venv/
 venv/
+
+# Training and evaluation outputs (checkpoints, validation images, TensorBoard logs, test images)
+masked_denoising/*/models/
+masked_denoising/*/images/
+runs/
+results/eval/
