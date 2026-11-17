@@ -21,6 +21,9 @@ class DatasetMaskedDenoising(data.Dataset):
 
         self.paths_H = util.get_image_paths(opt['dataroot_H'])
         print(f'len(self.paths_H): {len(self.paths_H)}')
+        # Each image appears this many times per epoch (each time as a new random patch), so a
+        # small training set still gives many batches per epoch
+        self.enlarge_ratio = int(opt['dataset_enlarge_ratio'] or 1)
 
         assert self.paths_H, 'Error: H path is empty.'
         
@@ -46,7 +49,7 @@ class DatasetMaskedDenoising(data.Dataset):
         # ------------------------------------
         # get H image
         # ------------------------------------
-        H_path = self.paths_H[index]
+        H_path = self.paths_H[index % len(self.paths_H)]
         img_H = util.imread_uint(H_path, self.n_channels)
         img_name, ext = os.path.splitext(os.path.basename(H_path))
         H, W, C = img_H.shape
@@ -96,4 +99,4 @@ class DatasetMaskedDenoising(data.Dataset):
         return {'L': img_L, 'H': img_H, 'L_path': L_path, 'H_path': H_path}
 
     def __len__(self):
-        return len(self.paths_H)
+        return len(self.paths_H) * self.enlarge_ratio

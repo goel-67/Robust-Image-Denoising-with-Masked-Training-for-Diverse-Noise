@@ -224,14 +224,14 @@ def main(json_path='options/train_msrresnet_psnr.json'):
     # Reset current_step for training  # <-- Added comment to indicate current step reset
     current_step = 0
 
-    # Get maximum epochs from options  # <-- Added to retrieve max epochs from options
-    max_epochs = opt.get('train', {}).get('max_epochs', 1100)
-
-    # Calculate total steps  # <-- Added for total step calculation
-    total_steps = max_epochs * train_size
+    # Training length: train.total_iter iterations, or train.max_epochs passes over the data
+    total_steps = opt['train']['total_iter']
+    if total_steps is None:
+        max_epochs = opt['train']['max_epochs'] or 1100
+        total_steps = max_epochs * len(train_loader)
 
     if opt['rank'] == 0:
-        logger.info(f'Total Training Steps for Progressive Masking: {total_steps}')
+        logger.info(f'Total training iterations: {total_steps:,d} ({len(train_loader):,d} per epoch)')
 
     # ==================================================================
     loss_fn_alex = lpips.LPIPS(net='alex').cuda()
@@ -239,7 +239,10 @@ def main(json_path='options/train_msrresnet_psnr.json'):
     best_step = 0    
     # ==================================================================
 
-    for epoch in range(max_epochs):  # Use max_epochs from options  # <-- Updated loop to use max_epochs
+    epoch = 0
+    train_start = time.time()
+    interval_start = train_start
+    while current_step < total_steps:
         if opt['dist']:
             train_loader.sampler.set_epoch(epoch)
 
@@ -289,8 +292,11 @@ def main(json_path='options/train_msrresnet_psnr.json'):
             # -------------------------------
             if current_step % opt['train']['checkpoint_print'] == 0 and opt['rank'] == 0:
                 logs = model.current_log()  # such as loss
-                message = '<epoch:{:3d}, iter:{:8,d}, lr:{:.3e}> '.format(
-                    epoch, current_step, model.current_learning_rate()
+                now = time.time()
+                sec_per_iter = (now - interval_start) / opt['train']['checkpoint_print']
+                interval_start = now
+                message = '<epoch:{:3d}, iter:{:8,d}, lr:{:.3e}, {:.3f} s/iter> '.format(
+                    epoch, current_step, model.current_learning_rate(), sec_per_iter
                 )
                 for k, v in logs.items():  # merge log information into message
                     message += '{:s}: {:.3e} '.format(k, v)
@@ -402,11 +408,16 @@ def main(json_path='options/train_msrresnet_psnr.json'):
                 writer.add_scalar('SSIM', avg_ssim, global_step=current_step)
                 writer.add_scalar('LPIPS', avg_lpips, global_step=current_step)
 
+            if current_step >= total_steps:
+                break
+        epoch += 1
+
     # ----------------------------------------
     # Save the final model after training
     # ----------------------------------------
     if opt['rank'] == 0:
-        logger.info('Training completed. Saving the final model.')
+        logger.info(f'Training completed: {current_step:,d} iterations in '
+                    f'{(time.time() - train_start) / 60:.1f} min. Saving the final model.')
         final_model_path = os.path.join(opt['path']['models'], 'final_model.pth')
         torch.save(model.netG.state_dict(), final_model_path)
         logger.info(f'Final model saved to {final_model_path}')
