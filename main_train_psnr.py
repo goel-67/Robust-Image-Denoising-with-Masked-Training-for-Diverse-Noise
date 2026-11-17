@@ -214,7 +214,8 @@ def main(json_path='options/train_msrresnet_psnr.json'):
     fixed_learning_rate = 1e-3  # Set to desired fixed learning rate
     fixed_dropout_rate = 0.3     # Set to desired fixed dropout rate
 
-    logger.info(f'Training with fixed learning rate: {fixed_learning_rate} and fixed dropout rate: {fixed_dropout_rate}')
+    if opt['rank'] == 0:
+        logger.info(f'Training with fixed learning rate: {fixed_learning_rate} and fixed dropout rate: {fixed_dropout_rate}')
 
     # Update the options with fixed hyperparameters
     opt['train']['G_optimizer_lr'] = fixed_learning_rate
@@ -233,7 +234,8 @@ def main(json_path='options/train_msrresnet_psnr.json'):
     # Calculate total steps  # <-- Added for total step calculation
     total_steps = max_epochs * train_size
 
-    logger.info(f'Total Training Steps for Progressive Masking: {total_steps}')
+    if opt['rank'] == 0:
+        logger.info(f'Total Training Steps for Progressive Masking: {total_steps}')
 
     # ==================================================================
     loss_fn_alex = lpips.LPIPS(net='alex').cuda()
