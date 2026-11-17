@@ -225,6 +225,7 @@ def define_G(opt):
                    num_heads=opt_net['num_heads'],
                    mlp_ratio=opt_net['mlp_ratio'],
                    drop_rate=opt_net['dropout_rate'] or 0.,
+                   use_checkpoint=opt_net['use_checkpoint'] or False,
                    upsampler=opt_net['upsampler'],
                    resi_connection=opt_net['resi_connection'],
                    talking_heads=opt_net['talking_heads'], 
