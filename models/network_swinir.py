@@ -270,23 +270,32 @@ class WindowAttention(nn.Module):
         flops += N * self.dim * self.dim
         return flops
 
+    def sample_mask_ratio(self):
+        # mask ratio in [0, 1], drawn as a whole percentage from [mask_ratio1, mask_ratio2]
+        low, high = int(round(self.mask_ratio1)), int(round(self.mask_ratio2))
+        if low == high:
+            return low / 100
+        return torch.randint(low, high + 1, (1,)).item() / 100
+
+    def token_mask(self, image, prob_):
+        # 0 for a dropped token (probability prob_), 1 for a kept one. Drawn with torch on the
+        # model's device, so torch.manual_seed fixes it and gradient checkpointing can replay it.
+        keep = torch.rand(image.shape[0], image.shape[1], 1, device=image.device) >= prob_
+        return keep.to(image.dtype)
+
     def mask_image(self, image, x_size=None):
         # attention mask
 
         if not self.mask_is_diff:
-            prob_ = random.randint(self.mask_ratio1, self.mask_ratio2) / 100
-            mask1 = np.random.choice([0, 1], size=(image.shape[0], image.shape[1]), p=[prob_, 1 - prob_])
-            mask1 = torch.from_numpy(mask1).to(image.device).unsqueeze(-1)
-            noise_image1 = torch.mul(image, mask1)
+            prob_ = self.sample_mask_ratio()
+            noise_image1 = torch.mul(image, self.token_mask(image, prob_))
             return noise_image1
 
         elif self.mask_is_diff:
             mask_images = []
             for i in range(self.num_heads):
-                prob_ = random.randint(self.mask_ratio1, self.mask_ratio2) / 100
-                mask1 = np.random.choice([0, 1], size=(image.shape[0], image.shape[1]), p=[prob_, 1 - prob_])
-                mask1 = torch.from_numpy(mask1).to(image.device).unsqueeze(-1)
-                noise_image1 = torch.mul(image, mask1)
+                prob_ = self.sample_mask_ratio()
+                noise_image1 = torch.mul(image, self.token_mask(image, prob_))
 
                 mask_images.append(noise_image1)
             return mask_images
