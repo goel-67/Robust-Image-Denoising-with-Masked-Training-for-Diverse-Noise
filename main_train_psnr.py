@@ -17,6 +17,7 @@ from utils.utils_dist import get_dist_info, init_dist
 
 from data.select_dataset import define_Dataset
 from models.select_model import define_Model
+from models.network_swinir import WindowAttention
 
 import lpips
 from tensorboardX import SummaryWriter
@@ -62,19 +63,38 @@ def seed_worker(worker_id):
 # Added function `compute_current_ratio` to calculate the current mask ratio
 def compute_current_ratio(current_step, total_steps, initial_ratio, final_ratio):
     """
-    Compute the current mask ratio using linear decay.
+    Compute the current mask ratio by moving linearly from initial_ratio to final_ratio.
 
     Args:
         current_step (int): Current training step.
-        total_steps (int): Total number of training steps.
+        total_steps (int): Number of steps the schedule takes; it holds final_ratio after that.
         initial_ratio (float): Initial mask ratio.
         final_ratio (float): Final mask ratio.
 
     Returns:
         float: Current mask ratio.
     """
-    ratio = initial_ratio - (initial_ratio - final_ratio) * (current_step / total_steps)
-    return max(ratio, final_ratio)  # Ensure it doesn't go below the final ratio
+    progress = min(max(current_step / total_steps, 0.0), 1.0)
+    return initial_ratio + (final_ratio - initial_ratio) * progress
+
+def set_mask_ratios(model, train_set, ratio):
+    """
+    Set the input-mask ratio of the training data and the attention-mask ratio of every
+    attention layer in the network to `ratio` percent.
+    """
+    if getattr(train_set, 'if_mask', False):
+        train_set.set_mask_range(ratio, ratio)
+    for module in model.get_bare_model(model.netG).modules():
+        if isinstance(module, WindowAttention) and module.use_mask:
+            module.mask_ratio1 = ratio
+            module.mask_ratio2 = ratio
+
+def attention_mask_ratios(model):
+    """Return the (mask_ratio1, mask_ratio2) the network's first masked attention layer uses."""
+    for module in model.get_bare_model(model.netG).modules():
+        if isinstance(module, WindowAttention) and module.use_mask:
+            return module.mask_ratio1, module.mask_ratio2
+    return None
 
 def main(json_path='options/train_msrresnet_psnr.json'):
 
@@ -216,14 +236,6 @@ def main(json_path='options/train_msrresnet_psnr.json'):
     '''
 
     # -------------------------------
-    # Define initial and final mask ratios  # <-- Added mask ratio initialization section
-    # -------------------------------
-    initial_mask_ratio1 = 0.8
-    final_mask_ratio1 = 0.2
-    initial_mask_ratio2 = 0.8
-    final_mask_ratio2 = 0.2
-
-    # -------------------------------
     # Learning rate and dropout come from the options file
     # (train.G_optimizer_lr and netG.dropout_rate, which SwinIR uses as drop_rate)
     # -------------------------------
@@ -247,6 +259,25 @@ def main(json_path='options/train_msrresnet_psnr.json'):
     if opt['rank'] == 0:
         logger.info(f'Total training iterations: {total_steps:,d} ({len(train_loader):,d} per epoch)')
 
+    # -------------------------------
+    # Progressive masking  # <-- Added mask ratio initialization section
+    # The input-mask ratio (datasets.train mask1/mask2) and the attention-mask ratio
+    # (netG mask_ratio1/mask_ratio2) both move linearly, in whole percent, from
+    # train.initial_mask_ratio to train.final_mask_ratio over train.mask_schedule_steps
+    # iterations (default: the whole run). Leave the two keys out to keep the ratios fixed.
+    # -------------------------------
+    initial_mask_ratio = opt['train']['initial_mask_ratio']
+    final_mask_ratio = opt['train']['final_mask_ratio']
+    use_mask_schedule = initial_mask_ratio is not None and final_mask_ratio is not None
+    mask_schedule_steps = opt['train']['mask_schedule_steps'] or total_steps
+    current_mask_ratio = None
+    if use_mask_schedule:
+        current_mask_ratio = int(round(initial_mask_ratio))
+        set_mask_ratios(model, train_set, current_mask_ratio)  # before the workers start
+        if opt['rank'] == 0:
+            logger.info(f'Progressive masking: {initial_mask_ratio}% -> {final_mask_ratio}% '
+                        f'over {mask_schedule_steps:,d} iterations')
+
     # ==================================================================
     loss_fn_alex = lpips.LPIPS(net='alex').cuda()
     best_PSNRY = 0
@@ -263,28 +294,29 @@ def main(json_path='options/train_msrresnet_psnr.json'):
         for i, train_data in enumerate(train_loader):
             current_step += 1
 
-            # Compute current mask ratios  # <-- Added to compute mask ratios
-            mask_ratio1_current = compute_current_ratio(
-                current_step, total_steps, initial_mask_ratio1, final_mask_ratio1
-            )
-            mask_ratio2_current = compute_current_ratio(
-                current_step, total_steps, initial_mask_ratio2, final_mask_ratio2
-            )
+            # Move the mask ratios along the schedule  # <-- Added to set mask ratios
+            if use_mask_schedule:
+                mask_ratio = int(round(compute_current_ratio(
+                    current_step, mask_schedule_steps, initial_mask_ratio, final_mask_ratio
+                )))
+                if mask_ratio != current_mask_ratio:
+                    set_mask_ratios(model, train_set, mask_ratio)
+                    current_mask_ratio = mask_ratio
 
-            # Set the current mask ratios in the model  # <-- Added to set mask ratios
-            model.mask_ratio1 = mask_ratio1_current
-            model.mask_ratio2 = mask_ratio2_current
-
-            # Optionally, log the current mask ratios  # <-- Added mask ratio logging
+            # Log the ratios this batch was made with and the ones the network reads  # <-- Added mask ratio logging
             if current_step % opt['train']['checkpoint_print'] == 0 and opt['rank'] == 0:
-                logger.info(
-                    f'Current Step: {current_step}, '
-                    f'Mask Ratio1: {mask_ratio1_current:.4f}, '
-                    f'Mask Ratio2: {mask_ratio2_current:.4f}'
-                )
-                # Log to TensorBoard  # <-- Added TensorBoard logging for mask ratios
-                writer.add_scalar('Mask Ratio1', mask_ratio1_current, global_step=current_step)
-                writer.add_scalar('Mask Ratio2', mask_ratio2_current, global_step=current_step)
+                ratio_msg = f'Current Step: {current_step}'
+                if 'mask_range' in train_data:
+                    batch_range = train_data['mask_range']
+                    input_lo, input_hi = batch_range[:, 0].min().item(), batch_range[:, 1].max().item()
+                    ratio_msg += f', input mask ratio in this batch: {input_lo}-{input_hi}%'
+                    writer.add_scalar('mask_ratio/input', (input_lo + input_hi) / 2, global_step=current_step)
+                attn_ratios = attention_mask_ratios(model)
+                if attn_ratios is not None:
+                    ratio_msg += f', attention mask ratio in the network: {attn_ratios[0]}-{attn_ratios[1]}%'
+                    writer.add_scalar('mask_ratio/attention', (attn_ratios[0] + attn_ratios[1]) / 2,
+                                      global_step=current_step)
+                logger.info(ratio_msg)
 
             # -------------------------------
             # 1) Update learning rate

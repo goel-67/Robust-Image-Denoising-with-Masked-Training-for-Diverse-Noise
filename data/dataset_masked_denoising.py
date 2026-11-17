@@ -1,3 +1,4 @@
+import multiprocessing
 import random
 import numpy as np
 import torch.utils.data as data
@@ -28,7 +29,15 @@ class DatasetMaskedDenoising(data.Dataset):
         assert self.paths_H, 'Error: H path is empty.'
         
         self.if_mask = True if opt['if_mask'] else False
+        # Input-mask ratio range in percent. It sits in shared memory so the training script can
+        # move it (progressive masking) while the DataLoader workers keep running.
+        self.mask_range = multiprocessing.Array('i', [int(opt['mask1'] or 0), int(opt['mask2'] or 0)])
         self.noise_types = opt.get('noise_types', ['impulse', 'quantization', 'thermal', 'poisson'])  # <-- Added attribute for noise types
+
+    def set_mask_range(self, mask1, mask2):
+        """Sample the input-mask ratio from [mask1, mask2] percent from now on."""
+        with self.mask_range.get_lock():
+            self.mask_range[0], self.mask_range[1] = int(mask1), int(mask2)
 
     def apply_noise(self, image):  # <-- Added new method for applying noise
         noise_type = random.choice(self.noise_types)
@@ -45,6 +54,7 @@ class DatasetMaskedDenoising(data.Dataset):
 
     def __getitem__(self, index):
         L_path = None
+        mask_range = None
 
         # ------------------------------------
         # get H image
@@ -72,6 +82,9 @@ class DatasetMaskedDenoising(data.Dataset):
 
             img_H = util.uint2single(img_H)
 
+            with self.mask_range.get_lock():
+                mask_range = (self.mask_range[0], self.mask_range[1])
+
             # The extra noise goes on the input only; img_H stays the clean target
             img_L, img_H = utils_mask.input_mask_with_noise(
                 img_H, 
@@ -79,8 +92,8 @@ class DatasetMaskedDenoising(data.Dataset):
                 lq_patchsize=self.lq_patchsize, 
                 noise_level=self.opt['noise_level'], 
                 if_mask=self.if_mask, 
-                mask1=self.opt['mask1'], 
-                mask2=self.opt['mask2'],
+                mask1=mask_range[0], 
+                mask2=mask_range[1],
                 extra_noise=self.apply_noise
             )
         else:
@@ -96,7 +109,10 @@ class DatasetMaskedDenoising(data.Dataset):
         if L_path is None:
             L_path = H_path
                         
-        return {'L': img_L, 'H': img_H, 'L_path': L_path, 'H_path': H_path}
+        sample = {'L': img_L, 'H': img_H, 'L_path': L_path, 'H_path': H_path}
+        if mask_range is not None and self.if_mask:
+            sample['mask_range'] = np.array(mask_range)  # the input-mask ratio range this patch used
+        return sample
 
     def __len__(self):
         return len(self.paths_H) * self.enlarge_ratio
