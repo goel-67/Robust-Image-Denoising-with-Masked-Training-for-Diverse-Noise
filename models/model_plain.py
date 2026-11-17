@@ -25,6 +25,10 @@ class ModelPlain(ModelBase):
         self.netG = self.model_to_device(self.netG)
         if self.opt_train['E_decay'] > 0:
             self.netE = define_G(opt).to(self.device).eval()
+        # mixed precision (train.use_amp): float16 autocast for the forward pass and loss,
+        # with a GradScaler so small float16 gradients do not underflow
+        self.use_amp = bool(self.opt_train.get('use_amp')) and torch.cuda.is_available()
+        self.scaler = torch.amp.GradScaler('cuda', enabled=self.use_amp)
 
     """
     # ----------------------------------------
@@ -172,9 +176,10 @@ class ModelPlain(ModelBase):
     # ----------------------------------------
     def optimize_parameters(self, current_step):
         self.G_optimizer.zero_grad()
-        self.netG_forward()
-        G_loss = self.G_lossfn_weight * self.G_lossfn(self.E, self.H)
-        G_loss.backward()
+        with torch.autocast(device_type='cuda', dtype=torch.float16, enabled=self.use_amp):
+            self.netG_forward()
+            G_loss = self.G_lossfn_weight * self.G_lossfn(self.E, self.H)
+        self.scaler.scale(G_loss).backward()
 
         # ------------------------------------
         # clip_grad
@@ -182,9 +187,11 @@ class ModelPlain(ModelBase):
         # `clip_grad_norm` helps prevent the exploding gradient problem.
         G_optimizer_clipgrad = self.opt_train['G_optimizer_clipgrad'] if self.opt_train['G_optimizer_clipgrad'] else 0
         if G_optimizer_clipgrad > 0:
-            torch.nn.utils.clip_grad_norm_(self.parameters(), max_norm=self.opt_train['G_optimizer_clipgrad'], norm_type=2)
+            self.scaler.unscale_(self.G_optimizer)
+            torch.nn.utils.clip_grad_norm_(self.netG.parameters(), max_norm=self.opt_train['G_optimizer_clipgrad'], norm_type=2)
 
-        self.G_optimizer.step()
+        self.scaler.step(self.G_optimizer)
+        self.scaler.update()
 
         # ------------------------------------
         # regularizer
